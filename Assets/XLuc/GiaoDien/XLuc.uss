@@ -1,0 +1,59 @@
+.goc { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: rgb(255, 255, 255); -unity-font-definition: url("project://database/Assets/XLuc/Phong/Barlow-Medium.ttf"); font-size: 20px; }
+.to { -unity-font-definition: url("project://database/Assets/XLuc/Phong/BarlowCondensed-ExtraBold.ttf"); }
+.bong { text-shadow: 0 2px 6px rgba(30, 14, 8, 0.7); }
+#hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+#khungGio { position: absolute; left: 42px; top: 28px; }
+#gio { font-size: 84px; margin: 0; padding: 0; }
+#gio.gap { color: rgb(255, 210, 63); }
+#han { margin-top: -8px; font-size: 22px; }
+#khungDuong { position: absolute; top: 58px; left: 28%; right: 28%; height: 60px; }
+#nen { height: 8px; border-radius: 4px; background-color: rgba(29, 26, 28, 0.5); }
+#vachDi { height: 8px; width: 0; border-radius: 4px; background-color: rgb(255, 210, 63); }
+#cham { position: absolute; top: -8px; width: 24px; height: 24px; margin-left: -12px; border-radius: 12px; background-color: rgb(229, 48, 31); border-width: 4px; border-color: rgb(255, 255, 255); }
+.moc { position: absolute; top: 16px; width: 200px; margin-left: -100px; -unity-text-align: upper-center; font-size: 19px; }
+.moc-nha { left: 0; }
+.moc-phuda { left: 10.1%; }
+.moc-phuthu { left: 41%; }
+.moc-ql { left: 63.7%; }
+.moc-adv { left: 84.6%; }
+.moc-den { left: 100%; }
+#bao { position: absolute; top: 24%; left: 0; right: 0; -unity-text-align: middle-center; font-size: 96px; opacity: 0; scale: 1.15; transition-property: opacity, scale; transition-duration: 0.35s, 0.2s; }
+#bao.hien { opacity: 1; scale: 1; }
+#bao.vang { color: rgb(255, 210, 63); }
+#dongHoXe { position: absolute; right: 36px; bottom: 30px; width: 330px; height: 330px; background-image: url("project://database/Assets/XLuc/Anh/donghoxe.png"); -unity-background-scale-mode: scale-to-fit; }
+#kim { position: absolute; left: 159px; top: 34px; width: 12px; height: 131px; transform-origin: 50% 100%; background-image: url("project://database/Assets/XLuc/Anh/kim.png"); -unity-background-scale-mode: stretch-to-fill; }
+#tam { position: absolute; left: 88px; top: 88px; width: 154px; height: 154px; border-radius: 77px; background-color: rgb(24, 20, 22); border-width: 3px; border-color: rgba(255, 255, 255, 0.22); }
+#so { position: absolute; left: 88px; top: 82px; width: 154px; -unity-text-align: middle-center; font-size: 78px; margin: 0; padding: 0; color: rgb(255, 210, 63); }
+#dongHoXe.do #so { color: rgb(255, 92, 70); }
+#toc { position: absolute; left: 88px; top: 157px; width: 154px; -unity-text-align: middle-center; font-size: 46px; margin: 0; padding: 0; }
+#donVi { position: absolute; left: 88px; top: 207px; width: 154px; -unity-text-align: middle-center; font-size: 16px; margin: 0; padding: 0; opacity: 0.8; }
+#cheDoSo { position: absolute; left: 88px; top: 276px; width: 154px; -unity-text-align: middle-center; font-size: 17px; margin: 0; padding: 0; opacity: 0.85; }
+#denTua { position: absolute; left: 155px; top: 248px; width: 20px; height: 20px; border-radius: 10px; background-color: rgba(229, 48, 31, 0.25); }
+#denTua.sang { background-color: rgb(255, 70, 46); }
+#khungSuc { position: absolute; right: 42px; top: 62px; flex-direction: row; }
+.suc { width: 46px; height: 16px; margin-left: 8px; border-radius: 4px; background-color: rgb(255, 210, 63); }
+.suc.mat { background-color: rgba(29, 26, 28, 0.5); }
+.tam { position: absolute; left: 0; top: 0; bottom: 0; width: 42%; padding-left: 84px; padding-right: 60px; justify-content: center; background-color: rgba(29, 18, 14, 0.8); }
+.an { display: none; }
+#logo { width: 490px; height: 260px; margin-bottom: 16px; background-image: url("project://database/Assets/XLuc/Anh/logo.png"); -unity-background-scale-mode: scale-to-fit; }
+.doan { white-space: normal; font-size: 24px; margin: 0 0 20px 0; }
+.nho { white-space: normal; font-size: 19px; margin: 18px 0 0 0; opacity: 0.85; }
+.nguon { position: absolute; left: 84px; bottom: 26px; font-size: 14px; opacity: 0.6; }
+#phienBan { bottom: 46px; }
+#nutCapNhat { background-color: rgb(196, 122, 16); }
+#nutCapNhat:hover { background-color: rgb(218, 142, 30); }
+.nut { height: 84px; margin: 0 0 14px 0; border-width: 0; border-radius: 14px; font-size: 40px; color: rgb(255, 255, 255); background-color: rgb(229, 48, 31); transition-property: background-color; transition-duration: 0.12s; }
+.nut:hover { background-color: rgb(247, 72, 52); }
+.nut:focus { background-color: rgb(247, 72, 52); }
+.nut.phu { height: 60px; font-size: 26px; background-color: rgba(255, 255, 255, 0.16); }
+.nut.phu:hover { background-color: rgba(255, 255, 255, 0.28); }
+.tieu-de { font-size: 92px; margin: 0 0 8px 0; white-space: normal; }
+.dong { flex-direction: row; justify-content: space-between; margin-bottom: 10px; font-size: 27px; }
+.hang { flex-direction: row; }
+.nut.doi { flex-grow: 1; flex-basis: 0; margin-right: 14px; }
+.nut.doi.cuoi { margin-right: 0; }
+#kyLuc { font-size: 24px; margin: 2px 0 0 0; color: rgb(255, 210, 63); }
+#kyLucMoi { font-size: 50px; margin: 0 0 8px 0; color: rgb(255, 210, 63); }
+#fps { position: absolute; left: 42px; bottom: 30px; font-size: 24px; }
+#chop { position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0; background-color: rgb(190, 24, 10); }
+#bangDiem { margin: 6px 0 26px 0; }

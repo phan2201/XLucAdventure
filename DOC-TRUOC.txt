@@ -1,0 +1,71 @@
+XLUC ADVENTURE, bản Unity cho PC Windows
+
+MỞ GAME LẦN ĐẦU
+1. Tải Unity Hub ở unity.com/download, đăng nhập tài khoản Unity (bản Personal miễn phí).
+2. Trong Hub: Installs > Install Editor > chọn Unity 6.3 LTS (số bắt đầu bằng 6000.3). Nặng khoảng vài GB.
+3. Giải nén file zip ra ổ còn trống chừng 10 GB, đường dẫn ngắn và không dấu, ví dụ D:\XLuc.
+4. Hub > Projects > Add > Add project from disk > chọn thư mục vừa giải nén.
+   Hub hỏi khác phiên bản nhỏ (6000.3.x) thì cứ bấm đồng ý.
+5. Mở dự án. Lần đầu Unity nạp thư viện và tự dựng cảnh, mất vài phút. Đừng tắt ngang.
+6. Bấm nút Play hình tam giác ở trên cùng.
+
+XUẤT RA FILE CHẠY
+Menu XLuc > Xuất game Windows (.exe). Game nằm ở thư mục Ban-choi, mở XLucAdventure.exe.
+Gửi cho bạn thì gửi cả thư mục Ban-choi.
+
+PHÍM
+Lên hoặc W         ga
+Xuống hoặc S       phanh
+Trái phải, A D     lách
+E hoặc Shift       lên số
+Q hoặc Ctrl        về số
+T                  đổi số tay và số tự động
+Phím cách          nhảy ổ gà
+C                  đổi góc nhìn sau lưng / từ yên xe
+Esc                tạm dừng (có chạy lại, về màn đầu, thoát)
+F3                 hiện số khung hình mỗi giây
+F11                toàn màn hình / cửa sổ
+
+Tay cầm: A ga, B phanh, X nhảy, RB lên số, LB về số, cần trái để lách.
+
+TUYẾN ĐƯỜNG
+Từ nhà qua cầu Trường Hà, Phú Đa, cầu Phú Thứ, ra quốc lộ 1, An Dương Vương, Hùng Vương,
+cầu An Cựu, vòng xoay rồi tới đầu cầu Trường Tiền. 25,7 km, đúng tỷ lệ 1:1, chạy chừng 15 đến 25 phút.
+Đường và chỗ đứng của nhà lấy từ bản đồ thật. Số tầng, màu sơn, bảng hiệu và vài trụ đèn là đoán thêm.
+Vào thành phố thì xe rất đông. Đèn đỏ có xe cắt ngang, vượt là dễ bị tông.
+Hết sức thì té, rồi đứng dậy chạy tiếp ngay gần đó, tốc độ về 0. Đồng hồ vẫn chạy.
+
+ĐỘ KHÓ VÀ THỜI TIẾT
+Bấm ngay ở màn đầu để đổi. Dễ: 5 vạch sức, thoáng đường, dư giờ. Thường: 3 vạch.
+Khó: 3 vạch, đông xe hơn, chó lanh hơn, nhiều báo thủ hơn, ít giờ hơn.
+Trời: nắng sớm, sương mù, mưa, hoặc ngẫu nhiên (dọc đường trời còn đổi vài lần).
+Trời mưa đường trơn, phanh dài hơn nên được nới thêm chút giờ. Kỷ lục lưu riêng từng mức.
+
+TRÊN ĐƯỜNG CÓ GÌ
+Ổ gà           lách hoặc nhảy. Có chỗ bà con cắm cành cây buộc vải đỏ báo trước.
+Bãi cát        giảm ga trước khi vào. Trên 58 km/h mà bẻ lái hay bóp phanh trong cát là trượt.
+Chó            canh lúc mình tới gần mới lao ra, có con khựng lại giữa đường.
+Chó bay        ô tô ngược chiều tông chó văng về phía mình.
+Báo thủ        đi cả bầy ở phía đối diện, lạng lách, bốc đầu, lấn qua vạch.
+Xe ngược chiều gần một nửa chạy ôm sát vạch tim đường.
+Xe khách       có chiếc tạt lề đón khách. Xe tải: có chiếc rơi thùng xốp.
+Lách sát rạt xe khác thì được bớt 3 giây trên đồng hồ. Chạm nhẹ đuôi xe trước chỉ bị cản lại, tông mạnh mới mất sức.
+
+MẸO HỘP SỐ
+Kim tua vào vạch vàng (7 đến 8,5 nghìn vòng) thì lên số là ngọt nhất, được thêm chút tốc độ.
+Để kịch vạch đỏ thì máy gào mà xe không nhanh thêm. Chạy chậm ở số 4 thì máy ì, về số rồi hẵng ga.
+
+CẬP NHẬT
+Từ bản 1.1.0, mở game có mạng mà có bản mới thì màn đầu hiện nút màu cam. Bấm là game tải phần đã đổi,
+tự tắt, thay tệp rồi mở lại. Không bấm thì vẫn chơi bản cũ bình thường.
+Để game ở thư mục ghi được (Desktop, ổ D...), đừng để trong Program Files.
+
+NẾU LỖI
+Chụp bảng Console (dòng chữ đỏ) gửi lại.
+Cảnh trống hoặc thiếu đồ: menu XLuc > Dựng lại cảnh từ dữ liệu.
+
+NGUỒN
+Bản đồ: (c) OpenStreetMap, Overture Maps Foundation. Ảnh vệ tinh: Copernicus Sentinel 2026.
+Phông chữ Barlow: giấy phép OFL (Assets/XLuc/Phong/OFL.txt).
+Người, xe máy, con chó dựng khối bằng TripoSG (giấy phép MIT) từ ảnh vẽ bằng Z-Image-Turbo. Ô tô, xe khách, xe tải dựng tay.
+Chỉ chơi nội bộ.

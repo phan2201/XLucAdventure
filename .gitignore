@@ -1,0 +1,18 @@
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Ban-choi/
+/Ban-choi.zip
+/phat-hanh/
+/.claude/
+*.csproj
+*.sln
+# Unity tu dung lai tu du lieu khi mo du an lan dau
+/Assets/XLuc/SinhRa/
+/Assets/XLuc/SinhRa.meta
+/Assets/XLuc/XLucAdventure.unity
+/Assets/XLuc/XLucAdventure.unity.meta
+/Assets/StreamingAssets/
+/Assets/StreamingAssets.meta

@@ -1,0 +1,81 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="XLuc.uss" />
+  <ui:VisualElement name="goc" class="goc" picking-mode="Ignore">
+    <ui:VisualElement name="chop" picking-mode="Ignore" />
+    <ui:VisualElement name="hud" class="an" picking-mode="Ignore">
+      <ui:VisualElement name="khungGio">
+        <ui:Label name="gio" text="6:10:00" class="to bong" />
+        <ui:Label name="han" text="tới chỗ làm trước 7:00" class="bong" />
+      </ui:VisualElement>
+      <ui:VisualElement name="khungDuong">
+        <ui:VisualElement name="nen"><ui:VisualElement name="vachDi" /></ui:VisualElement>
+        <ui:VisualElement name="cham" />
+        <ui:Label text="Nhà" class="moc moc-nha bong" />
+        <ui:Label text="Phú Đa" class="moc moc-phuda bong" />
+        <ui:Label text="Cầu Phú Thứ" class="moc moc-phuthu bong" />
+        <ui:Label text="Quốc lộ 1" class="moc moc-ql bong" />
+        <ui:Label text="An Dương Vương" class="moc moc-adv bong" />
+        <ui:Label text="Chỗ làm" class="moc moc-den bong" />
+      </ui:VisualElement>
+      <ui:Label name="bao" class="to bong" picking-mode="Ignore" />
+      <ui:VisualElement name="dongHoXe">
+        <ui:VisualElement name="kim" />
+        <ui:VisualElement name="tam" />
+        <ui:VisualElement name="denTua" />
+        <ui:Label name="so" text="N" class="to" />
+        <ui:Label name="toc" text="0" class="to" />
+        <ui:Label name="donVi" text="km/h" />
+        <ui:Label name="cheDoSo" text="SỐ TAY" />
+      </ui:VisualElement>
+      <ui:VisualElement name="khungSuc">
+        <ui:VisualElement class="suc" /><ui:VisualElement class="suc" /><ui:VisualElement class="suc" /><ui:VisualElement class="suc" /><ui:VisualElement class="suc" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="moDau" class="tam">
+      <ui:VisualElement name="logo" />
+      <ui:Label text="Từ nhà lên trung tâm Huế, 26 km đường thật. Tới chỗ làm trước 7:00, không thì sếp gọi." class="doan" />
+      <ui:Button name="nutVao" text="Vào đường" class="nut to" />
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutMuc" text="Độ khó: thường" class="nut phu doi to" />
+        <ui:Button name="nutTroi" text="Trời: ngẫu nhiên" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutHopSo" text="Hộp số: số tay" class="nut phu doi to" />
+        <ui:Button name="nutThoat" text="Thoát" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+      <ui:Button name="nutCapNhat" text="Có bản mới" class="nut phu to an" />
+      <ui:Label name="kyLuc" text="Chưa có kỷ lục" />
+      <ui:Label text="Phím mũi tên hoặc WASD: lên là ga, xuống là phanh, trái phải để lách. E hoặc Shift lên số, Q hoặc Ctrl về số, T đổi số tay và tự động. Phím cách nhảy ổ gà, C đổi góc nhìn, Esc dừng, F3 xem số khung hình. Gặp cát thì giảm ga, đừng bẻ lái gấp. Té thì dựng xe chạy tiếp, đồng hồ vẫn chạy." class="nho" />
+      <ui:Label name="phienBan" text="" class="nguon" />
+      <ui:Label text="Bản đồ © OpenStreetMap, Overture Maps Foundation. Ảnh vệ tinh: Copernicus Sentinel 2026." class="nguon" />
+    </ui:VisualElement>
+    <ui:VisualElement name="tamDung" class="tam an">
+      <ui:Label text="Tạm dừng" class="tieu-de to" />
+      <ui:Button name="nutTiep" text="Chạy tiếp" class="nut to" />
+      <ui:Button name="nutLai2" text="Chạy lại từ đầu" class="nut phu to" />
+      <ui:Button name="nutTieng" text="Tắt tiếng" class="nut phu to" />
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutVeDau" text="Về màn đầu" class="nut phu doi to" />
+        <ui:Button name="nutThoat2" text="Thoát" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="ketQua" class="tam an">
+      <ui:Label name="tieuDe" text="Kịp giờ" class="tieu-de to" />
+      <ui:Label name="kyLucMoi" class="to an" />
+      <ui:Label name="loiKe" class="doan" />
+      <ui:VisualElement name="bangDiem">
+        <ui:VisualElement class="dong"><ui:Label text="Quãng đường" /><ui:Label name="quangDuong" /></ui:VisualElement>
+        <ui:VisualElement class="dong"><ui:Label text="Nhanh nhất" /><ui:Label name="nhanhNhat" /></ui:VisualElement>
+        <ui:VisualElement class="dong"><ui:Label text="Số lần té" /><ui:Label name="soNga" /></ui:VisualElement>
+        <ui:VisualElement class="dong"><ui:Label text="Lách sát rạt" /><ui:Label name="satRat" /></ui:VisualElement>
+        <ui:VisualElement class="dong"><ui:Label text="Cà phê muối" /><ui:Label name="caPhe" /></ui:VisualElement>
+      </ui:VisualElement>
+      <ui:Button name="nutLai" text="Chạy lại" class="nut to" />
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutVeDau2" text="Về màn đầu" class="nut phu doi to" />
+        <ui:Button name="nutThoat3" text="Thoát" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="fps" class="bong an" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>
