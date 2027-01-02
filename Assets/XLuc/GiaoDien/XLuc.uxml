@@ -34,7 +34,10 @@
     <ui:VisualElement name="moDau" class="tam">
       <ui:VisualElement name="logo" />
       <ui:Label text="Từ nhà lên trung tâm Huế, 26 km đường thật. Tới chỗ làm trước 7:00, không thì sếp gọi." class="doan" />
-      <ui:Button name="nutVao" text="Vào đường" class="nut to" />
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutVao" text="Vào đường" class="nut doi to" />
+        <ui:Button name="nutChung" text="Chơi chung" class="nut doi cuoi to" />
+      </ui:VisualElement>
       <ui:VisualElement class="hang">
         <ui:Button name="nutMuc" text="Độ khó: thường" class="nut phu doi to" />
         <ui:Button name="nutTroi" text="Trời: ngẫu nhiên" class="nut phu doi cuoi to" />
@@ -48,6 +51,34 @@
       <ui:Label text="WASD hoặc mũi tên: ga, phanh, bẻ lái (đang bật gõ tiếng Việt thì tắt đi hoặc dùng mũi tên). Tới ngã rẽ phải tự rẽ. Q E sang số, T đổi số tay và tự động, H bật tắt giữ thẳng lái, phím cách phanh gấp, vừa bẻ lái vừa giữ thì drift, chuột trái bóp còi cho xe khác né, X ngoái lại sau. Té xe thì đi bộ: giữ E nhặt ba lô, dựng xe, leo lên; F dắt xe vô lề. C đổi màu phim, G gương nước, Esc dừng, F3 xem số khung hình. Chạy quá tốc độ hay vượt đèn đỏ là công an thổi, bỏ chạy mà bị tóm là thua." class="nho" />
       <ui:Label name="phienBan" text="" class="nguon" />
       <ui:Label text="Bản đồ © OpenStreetMap, Overture Maps Foundation. Ảnh vệ tinh: Copernicus Sentinel 2026." class="nguon" />
+    </ui:VisualElement>
+    <ui:VisualElement name="timPhong" class="tam an">
+      <ui:Label text="Chơi chung" class="tieu-de to" />
+      <ui:Label text="2 tới 4 người, cùng xuất phát đua tới chỗ làm. Mọi máy bật chung một mạng Radmin VPN rồi một người mở phòng." class="doan" />
+      <ui:Label text="Tên của bạn" class="nhan" />
+      <ui:TextField name="oTen" max-length="14" class="oChu" />
+      <ui:Button name="nutMoPhong" text="Mở phòng" class="nut to" />
+      <ui:Label text="Phòng của bạn bè" class="nhan" />
+      <ui:VisualElement name="dsPhong" />
+      <ui:Label text="Không thấy phòng thì gõ địa chỉ chủ phòng đọc cho" class="nhan" />
+      <ui:VisualElement class="hang">
+        <ui:TextField name="oDiaChi" max-length="21" class="oChu doi" />
+        <ui:Button name="nutVaoPhong" text="Vào phòng" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+      <ui:Label name="loiPhong" class="loi an" />
+      <ui:Button name="nutQuayLai" text="Quay lại" class="nut phu to" />
+    </ui:VisualElement>
+    <ui:VisualElement name="phongCho" class="tam an">
+      <ui:Label text="Phòng chờ" class="tieu-de to" />
+      <ui:Label name="diaChiPhong" class="doan to" />
+      <ui:VisualElement name="dsNguoi" />
+      <ui:VisualElement class="hang">
+        <ui:Button name="nutMucP" text="Độ khó: thường" class="nut phu doi to" />
+        <ui:Button name="nutTroiP" text="Trời: ngẫu nhiên" class="nut phu doi cuoi to" />
+      </ui:VisualElement>
+      <ui:Button name="nutChay" text="Bắt đầu chạy" class="nut to" />
+      <ui:Button name="nutRoi" text="Rời phòng" class="nut phu to" />
+      <ui:Label name="nhacPhong" class="nho" />
     </ui:VisualElement>
     <ui:VisualElement name="tamDung" class="tam an">
       <ui:Label text="Tạm dừng" class="tieu-de to" />
@@ -70,6 +101,7 @@
         <ui:VisualElement class="dong"><ui:Label text="Lách sát rạt" /><ui:Label name="satRat" /></ui:VisualElement>
         <ui:VisualElement class="dong"><ui:Label text="Cà phê muối" /><ui:Label name="caPhe" /></ui:VisualElement>
       </ui:VisualElement>
+      <ui:VisualElement name="bangChung" class="an" />
       <ui:Button name="nutLai" text="Chạy lại" class="nut to" />
       <ui:VisualElement class="hang">
         <ui:Button name="nutVeDau2" text="Về màn đầu" class="nut phu doi to" />

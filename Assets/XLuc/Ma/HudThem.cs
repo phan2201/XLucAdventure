@@ -15,7 +15,7 @@ namespace XLuc
             float xa = (w - tc.ChoDung).magnitude; l.text = xa < 2.2f ? ten : $"{ten}  {xa:0} m"; l.style.left = Length.Percent(Mathf.Clamp(v.x, 0.08f, 0.92f) * 100f); l.style.top = Length.Percent(Mathf.Clamp(1f - v.y, 0.12f, 0.8f) * 100f);
         }
         private float tgNhac;
-        private static readonly string[] nhacDau = { "W ga   ·   S phanh   ·   A D bẻ lái   ·   chuột ngó quanh", "Chuột trái bóp còi   ·   Space phanh gấp, bẻ lái thì drift", "Q E sang số   ·   T đổi số tay, tự động   ·   H giữ thẳng lái", "C đổi màu phim   ·   G gương nước   ·   X ngoái lại sau" };
+        private static readonly string[] nhacDau = { "W ga   ·   S phanh   ·   A D bẻ lái   ·   chuột ngó quanh", "Chuột trái bóp còi   ·   Space phanh gấp, bẻ lái thì drift", "Q E sang số   ·   T đổi số tay, tự động   ·   H giữ thẳng lái", "C đổi màu phim   ·   G gương nước   ·   X ngoái lại sau", "F11 toàn màn hình, cửa sổ   ·   Esc tạm dừng" };
         private static Label Chu(VisualElement cha, int co, TextAnchor neo = TextAnchor.MiddleCenter)
         {
             var l = new Label { pickingMode = PickingMode.Ignore }; l.AddToClassList("to"); l.AddToClassList("bong"); l.style.fontSize = co; l.style.unityTextAlign = neo; l.style.marginLeft = l.style.marginRight = l.style.marginTop = l.style.marginBottom = 0; l.style.paddingTop = l.style.paddingBottom = 0; cha.Add(l); return l;
@@ -44,10 +44,11 @@ namespace XLuc
             oNhac = O(hudThem, 760, 70, trong, 8); oNhac.style.left = Length.Percent(50); oNhac.style.marginLeft = -380; oNhac.style.bottom = 70; oNhac.style.justifyContent = Justify.Center;
             foreach (bool b in new[] { true, false }) { var l = Chu(hudThem, 30); l.style.position = Position.Absolute; l.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50)); l.style.color = b ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.45f, 0.38f); if (b) chuBalo = l; else chuXe = l; }
             chuNhac = Chu(oNhac, 32); thanhGiu = O(oNhac, 0, 8, new Color(1f, 0.82f, 0.25f), 0); thanhGiu.style.left = 0; thanhGiu.style.bottom = 0;
+            TaoHudChung();
         }
         public void CapNhatThem()
         {
-            if (hudThem == null) return; var t = tc; bool co = t.CheDoHienTai is CheDo.Chay or CheDo.Nga;
+            if (hudThem == null) return; CapNhatChung(); var t = tc; bool co = t.CheDoHienTai is CheDo.Chay or CheDo.Nga;
             Hien(hudThem, co); if (!co) return;
             foreach (var e in suc) Hien(e, false);          // một mạng nên bỏ vạch sức
             int han = (int)t.GioiHanTocDo; chuBien.text = han.ToString(); bool lo = t.V * 3f > han + TroChoi.quaCho;
@@ -73,7 +74,7 @@ namespace XLuc
                 for (float s = tc.S - 200f; s <= tc.S + 320f; s += 10f) { if (s < -30f) continue; Vector2 v = D(tc.TuyenTai(s)); if (dau) { p.MoveTo(v); dau = false; } else p.LineTo(v); }
                 p.lineWidth = lop == 0 ? 15f : 7f; p.strokeColor = lop == 0 ? new Color(0.35f, 0.37f, 0.4f) : new Color(1f, 0.8f, 0.22f); p.Stroke();
             }
-            foreach (var (w, loai) in tc.ChamBanDo()) { Vector2 v = D(w); if ((v - g).magnitude > 108f) { if (loai != 2) continue; v = g + (v - g).normalized * 106f; } p.BeginPath(); p.Arc(v, loai == 2 ? 8f : 6f, 0f, 360f); p.fillColor = loai == 2 ? new Color(0.25f, 0.5f, 1f) : loai == 1 ? new Color(1f, 0.25f, 0.2f) : new Color(0.95f, 0.95f, 0.95f); p.Fill(); }
+            foreach (var (w, loai) in tc.ChamBanDo()) { Vector2 v = D(w); if ((v - g).magnitude > 108f) { if (loai < 2) continue; v = g + (v - g).normalized * 106f; } p.BeginPath(); p.Arc(v, loai == 2 ? 8f : 6f, 0f, 360f); p.fillColor = loai >= 10 ? TroChoi.MauBan[loai - 10] : loai == 2 ? new Color(0.25f, 0.5f, 1f) : loai == 1 ? new Color(1f, 0.25f, 0.2f) : new Color(0.95f, 0.95f, 0.95f); p.Fill(); }
             p.BeginPath(); p.MoveTo(g + new Vector2(0, -13)); p.LineTo(g + new Vector2(9, 10)); p.LineTo(g + new Vector2(0, 5)); p.LineTo(g + new Vector2(-9, 10)); p.ClosePath(); p.fillColor = Color.white; p.Fill();
         }
         private void VeGoc(MeshGenerationContext c)
@@ -95,6 +96,7 @@ namespace XLuc
     }
     public partial class TroChoi
     {
+        public float DaiDuong => d.Dich;
         public Camera MayNhin => mayQuay;
         public bool DangDrift => dangDrift && Mathf.Abs(LechDuoi) > 6f;
         public float GocTruot => LechDuoi;
@@ -108,6 +110,7 @@ namespace XLuc
         {
             for (int i = 0; i < d.Nga.Length; i++) if (Mathf.Abs(d.Nga[i] - S) < 260f) yield return (d.Diem(d.Nga[i]), MauDen(i) == 2 ? 1 : 0);
             foreach (var c in doi) if (c.cho <= 0f) yield return (c.p, 2);
+            if (Chung) foreach (var (p, cho, _, _, _) in BanBe()) if (p.kq == DangChayKQ) yield return (cho, 10 + p.id % 4);
             if (DangBo) { if (!coBalo) yield return (pBalo, 0); yield return (pXe, 1); }
         }
     }

@@ -15,6 +15,13 @@ namespace XLuc
             if (!Phim.Giu(KeyCode.Mouse0) && !Phim.Giu(KeyCode.JoystickButton3)) return;
             henBip = .42f;
             amThanh.Keu("bim");
+            if (Chung) BaoCoi();
+            if (!LaKhach) NgheCoi();
+        }
+
+        /// <summary>Xe với chó quanh (S, o) nghe còi thì làm gì.</summary>
+        void NgheCoi()
+        {
             Vat liGan = null;
             foreach (Vat f in xe)
             {
@@ -39,7 +46,7 @@ namespace XLuc
             if (liGan == null || liGan.s - S > 26f || henLi > 0) return;
             henLi = 7f;
             GhiViec("li " + liGan.k.ten);
-            if (Random.value < .5f) amThanh.Keu("coi");
+            if (Random.value < .5f) KeuO("coi");
         }
 
         /// <summary>Né về đâu: cùng chiều thì nép vô lề phải, mình đang lách bên phải nó thì nó dạt ra giữa; ngược chiều thì nép lề bên kia.</summary>

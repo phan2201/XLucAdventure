@@ -30,7 +30,8 @@ C                  đổi bộ màu phim
 G                  bật tắt gương nước (máy yếu thì tắt, nhanh hơn nhiều)
 Esc                tạm dừng (có chạy lại, về màn đầu, thoát)
 F3                 hiện số khung hình mỗi giây
-F11                toàn màn hình / cửa sổ
+F11                toàn màn hình / cửa sổ (cửa sổ kéo mép đổi cỡ được). Game mở lên là toàn màn hình,
+                   lần trước chơi cửa sổ thì lần sau vẫn cửa sổ
 
 Bấm W mà xe không chạy là do bộ gõ tiếng Việt (EVKey, UniKey) nuốt phím. Chuyển sang gõ tiếng Anh hoặc dùng mũi tên.
 
@@ -44,6 +45,18 @@ Vào thành phố thì xe rất đông. Đèn đỏ có xe cắt ngang, vượt 
 Mép đường giữ xe lại: lỡ cua thì xe quẹt mép rồi khựng, phải tự bẻ lái mới đi tiếp, chứ không văng ra ngoài.
 Đụng là té, xe với ba lô văng ra. Tự đi bộ nhặt ba lô, dựng xe, dắt vô lề rồi chạy tiếp. Đồng hồ vẫn chạy.
 Đang nhặt mà bị xe đụng thì bay tiếp. Thua khi trễ giờ hoặc bị công an tóm.
+
+CHƠI CHUNG 2 ĐẾN 4 NGƯỜI
+1. Mọi máy cài Radmin VPN (miễn phí) và vào chung một mạng. Chung wifi thì khỏi cần.
+2. Mọi máy phải cùng một bản game. Khác bản thì không vào phòng được, bấm cập nhật trước.
+3. Màn đầu bấm Chơi chung, gõ tên. Một người bấm Mở phòng, Windows hỏi tường lửa thì bấm cho phép (cả mạng riêng và công cộng).
+4. Người khác bấm Chơi chung, đợi vài giây sẽ thấy phòng, bấm vào. Không thấy thì gõ địa chỉ phòng (26.x.x.x) chủ phòng đọc cho.
+   Vẫn không vào được thì bên chủ phòng mở Windows Security > Firewall & network protection > Allow an app through firewall,
+   bấm Change settings, tìm xlucadventure rồi đánh dấu cả Private và Public. Lỡ bấm Cancel ở bảng hỏi là Windows chặn luôn.
+5. Chủ phòng chọn độ khó, trời rồi bấm Bắt đầu chạy.
+Xe cộ, chó, đèn đỏ, ổ gà, trời của mọi máy giống nhau. Bạn bè không tông nhau. Người đi bộ trên vỉa hè thì mỗi máy một kiểu.
+Ai tới trước là thắng. Bị công an tóm hoặc trễ giờ thì người đó thua, mấy người còn lại chạy tiếp, mình ngồi coi.
+Bấm Esc chỉ hiện bảng, ván vẫn chạy. Chủ phòng thoát là phòng đóng.
 
 CÔNG AN
 Để ý biển hạn tốc. Chạy quá tốc độ hay vượt đèn đỏ là bị thổi: tấp vô lề dừng lại thì mất 1 đến 3 phút.

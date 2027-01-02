@@ -57,3 +57,14 @@
 #fps { position: absolute; left: 42px; bottom: 30px; font-size: 24px; }
 #chop { position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0; background-color: rgb(190, 24, 10); }
 #bangDiem { margin: 6px 0 26px 0; }
+#bangChung { margin: 6px 0 26px 0; }
+.nhan { font-size: 20px; margin: 4px 0 6px 0; opacity: 0.85; }
+.dongPhong { font-size: 22px; margin: 0 0 14px 0; white-space: normal; opacity: 0.8; }
+.dongPhong.nguoi { font-size: 32px; margin: 0 0 8px 0; opacity: 1; }
+#dsNguoi { margin: 0 0 18px 0; }
+.loi { font-size: 21px; white-space: normal; margin: 0 0 14px 0; color: rgb(255, 210, 63); }
+.nut:disabled { opacity: 0.45; }
+.oChu { height: 60px; margin: 0 0 14px 0; }
+.oChu.doi { flex-grow: 1; flex-basis: 0; margin-right: 14px; }
+.oChu .unity-text-field__input { height: 60px; font-size: 26px; padding-left: 18px; padding-right: 18px; border-width: 2px; border-radius: 14px; color: rgb(255, 255, 255); border-color: rgba(255, 255, 255, 0.35); background-color: rgba(0, 0, 0, 0.35); --unity-cursor-color: rgb(255, 255, 255); }
+.oChu:focus .unity-text-field__input { border-color: rgb(255, 210, 63); }

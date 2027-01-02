@@ -24,6 +24,8 @@ namespace XLuc
             public float tgNe, treNe, dichNe;        // còn né bao lâu, phản ứng trễ bao lâu, né về đâu
             public float vuot, oCu, phanh, vPhanh;   // vuot: đang lấn làn vượt ẩu (1 lấn ra, 2 về lại); phanh: còn đạp thắng bao lâu
             public float gio; public GameObject denThang;
+            public ushort ma; public byte mauSo;     // chơi chung: số hiệu để các máy gọi cùng một chiếc, kiểu màu
+            public float oGui, voGui; public double tNhan; public float sN, oN, vN, voN, caoN, latN, lanN, matN;      // chơi chung: số liệu nhận từ chủ phòng
             public Transform t, bong;                // bong: vệt tối dưới gầm, luôn nằm phẳng trên đường
         }
         class OGa { public float s, o; public bool dinh; public GameObject g; }
@@ -31,11 +33,12 @@ namespace XLuc
         class BaiCat { public float s, dai, mep; public int ben; public bool bao; public GameObject g; }
         class HenCho { public float s; public Vat xe, cho; public int tt; }
 
-        readonly List<Vat> xe = new List<Vat>(), them = new List<Vat>();
+        List<Vat> xe = new List<Vat>();
+        readonly List<Vat> them = new List<Vat>();
         readonly List<OGa> oga = new List<OGa>();
         readonly List<CaPhe> caphe = new List<CaPhe>();
         readonly List<BaiCat> cat = new List<BaiCat>();
-        readonly List<HenCho> henCho = new List<HenCho>();
+        List<HenCho> henCho = new List<HenCho>();
         readonly Queue<float> conGio = new Queue<float>();
         static readonly float[] Lan = { 1.15f, 2.35f, 3.5f };
         float baoThuGan, baoThuCao = 1f;
@@ -45,7 +48,7 @@ namespace XLuc
             foreach (BaiCat c in cat) Destroy(c.g.GetComponent<MeshFilter>().sharedMesh);
             foreach (Transform c in kho) Destroy(c.gameObject);
             XoaNguoiBo();
-            xe.Clear(); them.Clear(); oga.Clear(); caphe.Clear(); cat.Clear(); henCho.Clear(); conGio.Clear();
+            xe.Clear(); them.Clear(); oga.Clear(); caphe.Clear(); cat.Clear(); henCho = new List<HenCho>(); conGio.Clear(); mon.Clear(); raiSo = raiTinh = 0; theoMa.Clear();
             baoThuGan = 0; DatLaiKho();
         }
 
@@ -54,13 +57,23 @@ namespace XLuc
         float raiToi, catSau, henBay, henBaoThuToi, henCat, henXeCo;
         int lanCu;
 
+        /// <summary>Một món sẽ bày ra đường. Danh sách sinh từ một con số gốc nên chơi chung thì máy nào cũng ra y nhau.</summary>
+        class Mon { public float moc, s, o; public char loai; public int kieu, hat; public Vat con; }
+        readonly List<Mon> mon = new List<Mon>();
+        int raiSo, raiTinh;                      // đã bày tới món thứ mấy: xe với chó, và đồ nằm yên
+        Random.State hatMon;
+
+        void GieoMon(int hat) { var cu = Random.state; Random.InitState(hat); hatMon = Random.state; Random.state = cu; mon.Clear(); raiSo = raiTinh = 0; }
+
         void RaiDuong()
         {
+            GieoMon(Chung ? hatVan : Random.Range(1, int.MaxValue));
             foreach (float g in new[] { 260f, 540f, 770f }) conGio.Enqueue(d.DauCau + g);
             conGio.Enqueue(10530f);
             raiToi = S + 95f; catSau = S + 260f; lanCu = 1; henCat = S + 300f;
             henBaoThuToi = S + Random.Range(260f, 620f);
             henBay = S + Random.Range(300f, 900f);
+            if (LaKhach) { RaiTinh(); return; }      // xe cộ thì chủ phòng gửi qua
             RaiTiep();
             GiuXeCo(true);
         }
@@ -74,10 +87,15 @@ namespace XLuc
             return Mathf.Lerp(a, r - 1f, i / 2f);
         }
 
-        void RaiTiep()
+        /// <summary>Tính sẵn các món tới mét này.</summary>
+        void TaoMon(float toi)
         {
-            while (raiToi < S + Xa && raiToi < d.Dich - 70f)
+            if (raiToi >= toi || raiToi >= d.Dich - 70f) return;
+            var cu = Random.state; Random.state = hatMon;
+            while (raiToi < toi && raiToi < d.Dich - 70f)
             {
+                float moc = raiToi;
+                void Them(char loai, float ms, float mo, int kieu = 0) => mon.Add(new Mon { moc = moc, loai = loai, s = ms, o = mo, kieu = kieu, hat = Random.Range(1, int.MaxValue) });
                 float s = raiToi, u = s / d.Dich, r = Random.value, dong = d.Dong(s);
                 int l;
                 do l = Random.Range(0, 3); while (l == lanCu && Random.value < .6f);
@@ -86,24 +104,54 @@ namespace XLuc
                 float g = d.Giua(s), lech = pho ? LanO(s, Random.Range(0, 2)) : Random.Range(1.05f, 2.6f);
                 if (!pho && r < .15f || pho && r < .12f)
                 {
-                    Vat x = ThemXe("xt", s + 30, pho ? LanO(s, 1) : Random.value < .4f ? Random.Range(1.2f, 1.5f) : 2.6f);     // nép hẳn một bên, chừa khe cho xe máy lách
-                    if (x != null && Random.value < .4f) x.kieu = 1;                   // thùng xe cột lỏng, sắp rơi đồ
+                    // nép hẳn một bên, chừa khe cho xe máy lách. Kiểu 1: thùng xe cột lỏng, sắp rơi đồ
+                    float ot = pho ? LanO(s, 1) : Random.value < .4f ? Random.Range(1.2f, 1.5f) : 2.6f; Them((char)116, s + 30, ot, Random.value < .4f ? 1 : 0);
                     s += 12f;
                 }
                 else if (r < (pho ? .34f : .28f))
                 {
-                    Vat x = ThemXe("xv", s + 20, lech);
-                    if (x != null && Random.value < .5f && !nga) x.kieu = 1;           // sẽ tạt lề đón khách
+                    Them((char)118, s + 20, lech, Random.value < .5f && !nga ? 1 : 0);      // kiểu 1: sẽ tạt lề đón khách
                     s += 8f;
                 }
-                else if (r < .46f) ThemXe("xg", s, LanO(s, l));
-                else if (!pho && r < .58f && !trenCau && s > catSau) { ThemCat(s); catSau = s + 260f; s += 14f; }
-                else if (r < (pho ? .50f : .73f) && !trenCau && !nga) ThemCho(s);
-                else if (!nga && (!pho || r < .72f) && Random.value < .7f) ThemOGa(s, LanO(s, l));
-                if (Random.value < .26f) ThemCaPhe(s + Random.Range(12f, 24f), LanO(s, (l + 1 + Random.Range(0, 2)) % 3));
+                else if (r < .46f) Them((char)103, s, LanO(s, l));
+                else if (!pho && r < .58f && !trenCau && s > catSau) { Them((char)99, s, 0); catSau = s + 260f; s += 14f; }
+                else if (r < (pho ? .50f : .73f) && !trenCau && !nga) Them((char)100, s, 0);
+                else if (!nga && (!pho || r < .72f) && Random.value < .7f) Them((char)111, s, LanO(s, l));
+                if (Random.value < .26f) Them((char)102, s + Random.Range(12f, 24f), LanO(s, (l + 1 + Random.Range(0, 2)) % 3));
                 raiToi = s + Random.Range(30f, 52f) * (1 - .2f * u) * muc.thua * Mathf.Lerp(1f, 1.9f, dong);
             }
-            if (S > henBaoThuToi && S < d.Dich - 400f && !GanNgaTu(S + 300f, 60f))
+            hatMon = Random.state; Random.state = cu;
+        }
+
+        /// <summary>Đồ nằm yên trên đường mình sắp tới: ổ gà, cát, cà phê.</summary>
+        void RaiTinh()
+        {
+            TaoMon(S + Xa);
+            for (; raiTinh < mon.Count && mon[raiTinh].moc < S + Xa; raiTinh++)
+            {
+                Mon m = mon[raiTinh]; if (!(m.loai is (char)99 or (char)111 or (char)102) || m.s < S - 20f) continue;
+                var cu = Random.state; Random.InitState(m.hat);
+                if (m.loai == 99) ThemCat(m.s); else if (m.loai == 111) ThemOGa(m.s, m.o); else ThemCaPhe(m.s, m.o);
+                Random.state = cu;
+            }
+        }
+
+        void RaiTiep() { RaiTinh(); RaiDong(); }
+
+        /// <summary>Xe, chó và các pha bất ngờ. Chơi chung thì chủ phòng gọi cho từng người.</summary>
+        void RaiDong()
+        {
+            TaoMon(S + Xa);
+            for (; raiSo < mon.Count && mon[raiSo].moc < S + Xa; raiSo++)
+            {
+                Mon m = mon[raiSo];
+                if (m.loai is (char)99 or (char)111 or (char)102 || m.s < S + 60f) continue;
+                // chơi chung: người đi trước vừa gặp món này, hoặc có ai đang đứng nhìn chỗ đó, thì thôi khỏi bày lại
+                if (Chung && (m.con != null && !m.con.bo && Mathf.Abs(m.con.s - m.s) < 500f || CoAiThay(m.s, 420f))) continue;
+                if (m.loai == 100) m.con = ThemCho(m.s);
+                else { m.con = ThemXe(m.loai == 116 ? "xt" : m.loai == 118 ? "xv" : "xg", m.s, m.o); if (m.con != null) m.con.kieu = m.kieu; }
+            }
+            if (S > henBaoThuToi && S < d.Dich - 400f && !GanNgaTu(S + 300f, 60f) && !(Chung && CoAiThay(S + 300f, 260f)))
             {
                 henBaoThuToi = S + Random.Range(1100f, 2300f) * (DoKho == MucDo.De ? 1.5f : DoKho == MucDo.Kho ? .75f : 1f);
                 BayBaoThu();
@@ -121,7 +169,7 @@ namespace XLuc
                 if (d.NhaQuanh(s) > 14 && !d.TrenCau(s) && !GanNgaTu(s, 50f) && V > 10f && d.Giua(s) < 2.6f)
                 {
                     Vat x = XeNgang(s, true);
-                    if (x != null) { x.v0 = Mathf.Abs(x.vNgang) * .55f; x.vNgang = Mathf.Sign(x.vNgang) * 4.6f; amThanh.Keu("coi"); GhiViec("bang-ngang"); }
+                    if (x != null) { x.v0 = Mathf.Abs(x.vNgang) * .55f; x.vNgang = Mathf.Sign(x.vNgang) * 4.6f; KeuO("coi"); GhiViec("bang-ngang"); }
                 }
             }
         }
@@ -133,15 +181,15 @@ namespace XLuc
             henXeCo = .12f;
             float s1 = S + Xa * .6f, dong = d.Dong(s1), he = muc.thua > 1.4f ? .72f : muc.thua > 1.2f ? .9f : 1f;
             bool doi = d.Giua(s1) > 0;
-            int cung = 0, nguoc = 0;
-            foreach (Vat f in xe) { if (f.vai != Vai.Xe || f.s < S - 10) continue; if (f.v0 > 0) cung++; else nguoc++; }
+            int cung = 0, nguoc = 0; float tran = Chung ? S + Xa + 30f : 1e9f;      // chơi chung thì chỉ đếm xe quanh người này
+            foreach (Vat f in xe) { if (f.vai != Vai.Xe || f.s < S - 10 || f.s > tran) continue; if (f.v0 > 0) cung++; else nguoc++; }
             int canCung = Mathf.RoundToInt(Mathf.Lerp(3.5f, doi ? 46f : 30f, dong) * he), canNguoc = Mathf.RoundToInt(Mathf.Lerp(LanCu ? 6f : 8f + 8f * bamTim, doi ? 34f : 24f + 8f * bamTim, dong) * he);
             for (int lan = 0; lan < (dau ? 60 : 2); lan++)
             {
                 bool c = cung < canCung;
                 if (!c && nguoc >= canNguoc) break;
                 float s = dau ? Random.Range(S + 70f, S + Xa) : S + Random.Range(Xa - 30f, Xa + 15f);
-                if (s > d.Cuoi - 20f) break;
+                if (s > d.Cuoi - 20f || Chung && !dau && CoAiThay(s, 380f)) break;
                 float r = d.Rong(s), g = d.Giua(s), lech;
                 bool may = Random.value < Mathf.Lerp(.66f, .80f, dong);
                 string ten = c ? (may ? "xm" : "oc") : (may ? "xn" : "xc");
@@ -168,23 +216,29 @@ namespace XLuc
             {
                 float x = xe[i].s - S;
                 if (!xe[i].bo && x > -122f && x < 760f) continue;
-                Destroy(xe[i].t.gameObject);
+                xe[i].bo = true; Destroy(xe[i].t.gameObject);
                 xe.RemoveAt(i);
             }
+            DonTinh();
+            henCho.RemoveAll(h => h.tt == 3);
+        }
+
+        void DonTinh()
+        {
             for (int i = oga.Count - 1; i >= 0; i--) if (oga[i].s < S - 25f) { Destroy(oga[i].g); oga.RemoveAt(i); }
             for (int i = caphe.Count - 1; i >= 0; i--) if (caphe[i].an || caphe[i].s < S - 12f) { Destroy(caphe[i].t.gameObject); caphe.RemoveAt(i); }
             for (int i = cat.Count - 1; i >= 0; i--) if (cat[i].s + cat[i].dai < S - 25f) { Destroy(cat[i].g.GetComponent<MeshFilter>().sharedMesh); Destroy(cat[i].g); cat.RemoveAt(i); }
-            henCho.RemoveAll(h => h.tt == 3);
         }
 
         // ---------- ngã tư có đèn ----------
         const float ChuKy = 32f, Xanh = 17f, Vang = 3f;
         readonly float[] henNgang = new float[24];
 
+        float NhipDen(int i) => Mathf.Repeat((Chung ? GioVan : Time.time) + i * 11.3f, ChuKy);
         /// <summary>0 xanh, 1 vàng, 2 đỏ cho chiều mình chạy.</summary>
         int MauDen(int i)
         {
-            float t = Mathf.Repeat(Time.time + i * 11.3f, ChuKy);
+            float t = NhipDen(i);
             return t < Xanh ? 0 : t < Xanh + Vang ? 1 : 2;
         }
 
@@ -209,9 +263,8 @@ namespace XLuc
             float[] n = d.Nga;
             for (int i = 0; i < n.Length && i < henNgang.Length; i++)
             {
-                float x = n[i] - S;
-                if (x < -15f || x > 330f || !canh.CoXeNgang(i, soNgaCu)) continue;
-                float t = Mathf.Repeat(Time.time + i * 11.3f, ChuKy);
+                if (!(Chung ? CoAiToi(n[i]) : n[i] - S is >= -15f and <= 330f) || !canh.CoXeNgang(i, soNgaCu)) continue;
+                float t = NhipDen(i);
                 if (t < Xanh + Vang + .6f || t > ChuKy - 2.6f) continue;      // gần hết đèn đỏ thì ngưng cho kịp trống đường
                 if ((henNgang[i] -= dt) > 0) continue;
                 henNgang[i] = Random.Range(.45f, 1.25f) * muc.thua;
@@ -247,23 +300,32 @@ namespace XLuc
         {
             LoaiXe k = Loai(ten);
             if (k == null || !k.mau) return null;
-            GameObject mau = k.mauKhac != null && k.mauKhac.Length > 0 ? k.mauKhac[Random.Range(0, k.mauKhac.Length)] : k.mau;
-            Vat x = new Vat { k = k, s = s, o = lech, o0 = lech, v = k.tocDo, v0 = k.tocDo, that = k.tocDo, pha = Random.Range(0f, 6f), t = Instantiate(mau, kho).transform };
-            x.bong = x.t.Find("BongChan");
+            int mauSo = k.mauKhac != null && k.mauKhac.Length > 0 ? Random.Range(0, k.mauKhac.Length) : 0;
+            Vat x = TaoVat(k, mauSo, s, lech);
             (ngay ? xe : them).Add(x);
             return x;
         }
 
-        void ThemCho(float s)
+        Vat TaoVat(LoaiXe k, int mauSo, float s, float lech)
+        {
+            GameObject mau = k.mauKhac != null && mauSo < k.mauKhac.Length ? k.mauKhac[mauSo] : k.mau;
+            Vat x = new Vat { ma = ++maXe, mauSo = (byte)mauSo, oGui = lech, k = k, s = s, o = lech, o0 = lech, v = k.tocDo, v0 = k.tocDo, that = k.tocDo, pha = Random.Range(0f, 6f), t = Instantiate(mau, kho).transform };
+            x.bong = x.t.Find("BongChan");
+            return x;
+        }
+
+        ushort maXe;
+        Vat ThemCho(float s)
         {
             bool trai = Random.value < .22f;
             Vat x = ThemXe("ch", s, trai && d.Giua(s) <= 0 ? -d.Rong(s) - Random.Range(-.2f, .35f) : d.Rong(s) + Random.Range(-.3f, .35f));
-            if (x == null) return;
+            if (x == null) return null;
             x.vai = Vai.Cho;
             // 0: chạy thẳng qua, 1: ra giữa đường rồi khựng lại ngó, 2: đang chạy thì quay đầu chạy vô lại
             float r = Random.value; x.kieu = r < .28f ? 1 : r < .64f ? 2 : 0;
             x.bien = Random.Range(.35f, .85f);          // quay đầu lúc đi được chừng này quãng
             x.mat = x.o0 > 0 ? 78f : -78f;
+            return x;
         }
 
         void ThemOGa(float s, float lech)
@@ -355,35 +417,56 @@ namespace XLuc
         // ---------- mỗi bước thời gian ----------
         void ChayXeCo(float dt)
         {
+            if (Chung) return;                   // chơi chung thì ChoiChung.cs lo
             if (CheDoHienTai == CheDo.Chay || CheDoHienTai == CheDo.Nga) { GoiChuyen(dt); RaiTiep(); }
             GiuXeCo(false);
             XeCatNgang(dt);
-            LamKho(dt);
-            float gan = 0;
-            for (int i = 0; i < xe.Count; i++)
-            {
-                Vat f = xe[i];
-                float x = f.s - S;
-                if (f.bo || x > 470f || x < -125f) { if (!f.bo) f.s += f.v * dt; continue; }
-                switch (f.vai)
-                {
-                    case Vai.Cho: ChoBangDuong(f, x, dt); break;
-                    case Vai.ChoBay: ChoDangBay(f, dt); break;
-                    case Vai.Thung: ThungLan(f, dt); break;
-                    case Vai.Ngang: f.o += f.vNgang * dt; if (Mathf.Abs(f.o) > d.Rong(f.s) + 26f) f.bo = true; break;
-                    case Vai.BaoThu:
-                        LangLach(f, dt);
-                        gan = Mathf.Max(gan, Mathf.Clamp01(1f - Mathf.Abs(x + 1f) / 95f));
-                        if (x > -40 && x < 60) baoThuCao = Mathf.Lerp(baoThuCao, x > 0 ? 1.18f : .84f, 1 - Mathf.Exp(-dt * 9f));
-                        break;
-                    default: XeThuong(f, x, dt); break;
-                }
-            }
-            baoThuGan = gan * gan;
+            LamKho(dt); GomCaRuot();
+            for (int i = 0; i < xe.Count; i++) XeMotBuoc(xe[i], dt);
+            NgheBaoThu(dt);
             DiBoHe(dt);
             if (them.Count > 0) { xe.AddRange(them); them.Clear(); }
             DonSau();
         }
+
+        void XeMotBuoc(Vat f, float dt)
+        {
+            float x = f.s - S;
+            if (f.bo || x > 470f || x < -125f) { if (!f.bo) f.s += f.v * dt; return; }
+            switch (f.vai)
+            {
+                case Vai.Cho: ChoBangDuong(f, x, dt); break;
+                case Vai.ChoBay: ChoDangBay(f, dt); break;
+                case Vai.Thung: ThungLan(f, dt); break;
+                case Vai.Ngang: f.o += f.vNgang * dt; if (Mathf.Abs(f.o) > d.Rong(f.s) + 26f) f.bo = true; break;
+                case Vai.BaoThu: LangLach(f, dt); break;
+                default: XeThuong(f, x, dt); break;
+            }
+        }
+
+        /// <summary>Tiếng pô bầy báo thủ: gần tới đâu kêu to tới đó, lướt qua thì hạ giọng.</summary>
+        void NgheBaoThu(float dt)
+        {
+            float gan = 0;
+            foreach (Vat f in xe)
+            {
+                if (f.vai != Vai.BaoThu || f.bo) continue;
+                float x = f.s - S; gan = Mathf.Max(gan, Mathf.Clamp01(1f - Mathf.Abs(x + 1f) / 95f));
+                if (x > -40 && x < 60) baoThuCao = Mathf.Lerp(baoThuCao, x > 0 ? 1.18f : .84f, 1 - Mathf.Exp(-dt * 9f));
+            }
+            baoThuGan = gan * gan;
+        }
+
+        /// <summary>Xe phía sau tới gần thì giảm ga theo người này, không húc đuôi.</summary>
+        static float NhuongTruoc(Vat f, float vf, float s, float lech, float v)
+        {
+            float x = f.s - s;
+            return x < 0 && x > -f.k.dai - 14f && Mathf.Abs(f.o - lech) < f.k.nuaRong + .6f ? Mathf.Min(vf, Mathf.Max(0, v + (-x - f.k.dai - 7f) * .8f)) : vf;
+        }
+
+        /// <summary>Xe công an đang hú còi rượt ai đó, để xe cộ biết mà nép.</summary>
+        readonly List<(float s, float o)> caRuot = new List<(float, float)>();
+        void GomCaRuot() { caRuot.Clear(); if (Ca == CaVu.Ruot) foreach (XeCA c in doi) if (c.cho <= 0) caRuot.Add((c.s, c.o)); }
 
         void XeThuong(Vat f, float x, float dt)
         {
@@ -391,12 +474,11 @@ namespace XLuc
             float vf = f.v;
             if (f.v0 > 0)
             {
-                // xe phía sau tới gần thì giảm ga theo mình, không húc đuôi
-                if (x < 0 && x > -f.k.dai - 14f && Mathf.Abs(f.o - o) < f.k.nuaRong + .6f) vf = Mathf.Min(vf, Mathf.Max(0, V + (-x - f.k.dai - 7f) * .8f));
+                if (!Chung) vf = NhuongTruoc(f, vf, S, o, V); else foreach (Tieu t in tieu) if (t.con) vf = NhuongTruoc(f, vf, t.S, t.o, t.V);
                 if (f.k.ten == "xv" && f.kieu == 1 && x < 46f && x > 8f)
                 {
                     f.kieu = 2; f.v0 = 4.5f;
-                    amThanh.Keu("coi");
+                    KeuO("coi");
                 }
                 if (f.k.ten == "xv" && f.kieu == 2) { f.v = Mathf.MoveTowards(f.v, f.v0, dt * 6f); float le = d.Rong(f.s) - 1.15f; f.o = Mathf.MoveTowards(f.o, le, dt * 2f); f.lan = Mathf.Lerp(f.lan, f.o < le - .1f ? 9f : 0, dt * 5f); }
                 // cùng chiều mà chạy sau xe chậm hơn thì bám theo, khỏi chui vào nhau
@@ -416,7 +498,7 @@ namespace XLuc
             }
             if (f.phanh > 0) vf = ThangGap(f, vf, dt);
             if (f.vuot > 0 && VuotAu(f, x, dt)) { }
-            else if (Ca == CaVu.Ruot && NepCongAn(f, dt)) vf *= .6f;
+            else if (caRuot.Count > 0 && NepCongAn(f, dt)) vf *= .6f;
             else if (f.tgNe > 0 && NeCoi(f, dt)) vf *= .88f;
             if (!(f.k.ten == "xv" && f.kieu == 2) && f.vuot <= 0) f.lan = Mathf.Lerp(f.lan, f.tgNe > 0 && f.treNe <= 0 && Mathf.Abs(f.dichNe - f.o0) > .08f ? Mathf.Sign(f.dichNe - f.o0) * Mathf.Sign(f.v0) * 6f : 0, 1 - Mathf.Exp(-dt * 5f));
             f.that = Mathf.MoveTowards(f.that, vf, dt * 12f);
@@ -425,14 +507,14 @@ namespace XLuc
             // đường hẹp lại hay phình ra thì xe dạt theo
             if (Mathf.Abs(f.o0) > d.Rong(f.s) - .8f) f.o0 = f.o = Mathf.MoveTowards(f.o0, Mathf.Sign(f.o0) * (d.Rong(f.s) - 1f), dt * 2.2f);
             else if (d.Giua(f.s) > 0 && Mathf.Abs(f.o0) < d.Giua(f.s) + f.k.nuaRong + .25f) f.o0 = f.o = Mathf.MoveTowards(f.o0, Mathf.Sign(f.o0) * (d.Giua(f.s) + f.k.nuaRong + .4f), dt * 2.2f);
-            if (f.k.ten == "xg" || f.k.ten == "xn" || f.k.ten == "xm") f.o = f.o0 + Mathf.Sin(T * .8f + f.pha) * (f.o0 > -1f && f.o0 < 0 ? .12f : .22f);
+            if (f.k.ten == "xg" || f.k.ten == "xn" || f.k.ten == "xm") f.o = f.o0 + Mathf.Sin(GioXe * .8f + f.pha) * (f.o0 > -1f && f.o0 < 0 ? .12f : .22f);
         }
 
         /// <summary>Nghe còi hú phía sau thì tấp dần vô lề nhường công an, trừ khi bên đó đang có xe khác.</summary>
         bool NepCongAn(Vat f, float dt)
         {
             bool gan = false;
-            foreach (XeCA c in doi) if (c.cho <= 0 && f.s + f.k.dai > c.s - 2f && f.s - c.s < 48f && c.o * f.o0 > 0) gan = true;
+            foreach (var c in caRuot) if (f.s + f.k.dai > c.s - 2f && f.s - c.s < 48f && c.o * f.o0 > 0) gan = true;
             if (!gan || GanNgaTu(f.s, 16f)) return false;
             float ben = Mathf.Sign(f.o0), le = ben * (d.Rong(f.s) - f.k.nuaRong - .3f), moi = Mathf.MoveTowards(f.o0, le, dt * 1.7f);
             foreach (Vat g in xe)
@@ -454,7 +536,7 @@ namespace XLuc
                 f.dich = Mathf.Clamp(o + Random.Range(-.45f, .45f), d.Giua(f.s) + .7f, d.Rong(f.s) - .55f);
                 f.vNgang = Mathf.Clamp(Mathf.Abs(f.dich - f.o) / Mathf.Max(.55f, x / Mathf.Max(V, 9f) - (f.kieu == 1 ? .35f : 0)), 1.9f, 5.2f * muc.cho);
                 f.hen = f.kieu == 1 ? Random.Range(.55f, .9f) : 0;
-                if (Random.value < .5f) amThanh.Keu("sua");
+                if (Random.value < .5f) KeuO("sua");
                 GhiViec("cho");
                 return;
             }
@@ -507,8 +589,8 @@ namespace XLuc
                     float tg = Mathf.Max(.5f, x / (V + 11.5f));
                     c.vNgang = (Mathf.Clamp(o + Random.Range(-.4f, .4f), .7f, 4f) - c.o) / tg;
                     h.xe.v = -6f;
-                    chamLai = .55f;
-                    amThanh.Keu("vang"); amThanh.Keu("coi");
+                    if (!Chung) chamLai = .55f;
+                    KeuO("vang"); KeuO("coi");
                     hieuUng.Bui(d.Diem(c.s, c.o, .5f), -HuongChay() * 6f, 12, new Color(.6f, .5f, .4f, .5f));
                     GhiViec("cho-bay");
                 }
@@ -532,7 +614,7 @@ namespace XLuc
                 // trượt một đoạn rồi lồm cồm bò dậy
                 f.v = Mathf.MoveTowards(f.v, 0, dt * 9f);
                 f.lat = Mathf.MoveTowardsAngle(f.lat, 0, dt * 420f);
-                if ((f.hen -= dt) <= 0) { f.tt = 2; f.v = 0; f.o0 = -1; amThanh.Keu("sua"); }
+                if ((f.hen -= dt) <= 0) { f.tt = 2; f.v = 0; f.o0 = -1; KeuO("sua"); }
             }
             else
             {
@@ -559,13 +641,13 @@ namespace XLuc
                 f.bocDau = Random.value < .34f;
                 s += Random.Range(7f, 13f);
             }
-            amThanh.Keu("coi");
+            KeuO("coi");
             GhiViec("bao-thu");
         }
 
         void LangLach(Vat f, float dt)
         {
-            float muon = f.o0 + Mathf.Sin(T * f.hen + f.pha) * f.bien;
+            float muon = f.o0 + Mathf.Sin(GioXe * f.hen + f.pha) * f.bien;
             // né xe khác: vượt xe cùng chiều nó thì lấn qua làn mình, gặp xe làn mình thì ép về
             float gd = d.Giua(f.s), tran = gd > 0 ? d.Rong(f.s) - .6f : 9f, san = gd > 0 ? gd + .6f : -4.1f;
             if (gd > 0) muon = Mathf.Clamp(muon, san, tran);
@@ -582,7 +664,7 @@ namespace XLuc
             float cu = f.o;
             f.o = Mathf.MoveTowards(f.o, Mathf.Lerp(f.o, muon, 1 - Mathf.Exp(-dt * 5.5f)), dt * 6.5f);
             f.lan = Mathf.Lerp(f.lan, Mathf.Clamp((f.o - cu) / dt * 8.5f, -34f, 34f), 1 - Mathf.Exp(-dt * 9f));
-            f.lat = Mathf.Lerp(f.lat, f.bocDau && Mathf.Sin(T * .9f + f.pha) > -.2f ? 31f : 0, 1 - Mathf.Exp(-dt * 4f));
+            f.lat = Mathf.Lerp(f.lat, f.bocDau && Mathf.Sin(GioXe * .9f + f.pha) > -.2f ? 31f : 0, 1 - Mathf.Exp(-dt * 4f));
             f.s += f.v * dt;
         }
 

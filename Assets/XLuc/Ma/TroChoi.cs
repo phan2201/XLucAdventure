@@ -118,6 +118,7 @@ namespace XLuc
             DoKho = (MucDo)Mathf.Clamp(PlayerPrefs.GetInt("doKho", 1), 0, 2);
             Troi = (KieuTroi)Mathf.Clamp(PlayerPrefs.GetInt("troi", 0), 0, 4);
             hopSo.TuDong = PlayerPrefs.GetInt("hopSo", 0) == 1;
+            if (!Application.isEditor && !DangThu && PlayerPrefs.GetInt("cuaSo", 0) == 0 && !Screen.fullScreen) DoiToanManHinh();      // mở game là toàn màn hình, trừ khi lần trước bấm F11 ra cửa sổ
             muc = CacMuc[(int)DoKho];
         }
 
@@ -189,32 +190,39 @@ namespace XLuc
         public string KyLuc => PlayerPrefs.HasKey(KhoaKyLuc) ? DongHo(PlayerPrefs.GetFloat(KhoaKyLuc), 1f) : null;
 
         // ---------- bắt đầu, dừng, kết thúc ----------
-        public void BatDau()
+        public void BatDau() { if (mang == null) BatDauVan(); }
+        void BatDauVan()
         {
             XoaDuong();
             S = 0; o = oMuon = 2.2f; V = 0; chui = Ga = Phanh = 0; DemNguoc = 3f; hopSo.DatLai();
             cao = vCao = nghieng = tangToc = dau = rung = gioConLai = T = chamLai = truot = phuCat = loang = sup = 0;
             Suc = muc.suc; SoSat = SoCaPhe = SoNga = 0; VMax = 0; daBaoGio = false; mocTen = 0;
 
-            KieuTroi k = Troi;
+            KieuTroi k = Chung ? troiVan : Troi;
             if (k == KieuTroi.NgauNhien) { float r = Random.value; k = r < .42f ? KieuTroi.Nang : r < .66f ? KieuTroi.Suong : KieuTroi.Mua; }
             thoiTiet.Dat(k, true);
             // trời ngẫu nhiên thì dọc đường còn đổi vài lần
-            henDoiTroi = Troi == KieuTroi.NgauNhien ? Random.Range(3200f, 7000f) : -1;
-            HanGio = gioiHan * muc.gio * (Troi == KieuTroi.Mua ? 1.05f : 1f);
+            henDoiTroi = !Chung && Troi == KieuTroi.NgauNhien ? Random.Range(3200f, 7000f) : -1;
+            HanGio = Chung ? hanVan : gioiHan * muc.gio * (Troi == KieuTroi.Mua ? 1.05f : 1f);
 
-            DatXe(0, 2.2f); coBalo = true; dangDat = false;
+            // chơi chung thì đứng dàn hàng ngang ở vạch xuất phát
+            if (Chung) { DatXe(tuVan, Mathf.Lerp(d.Giua(tuVan) + .7f, d.Rong(tuVan) - .6f, ToiLa / 3f)); DemNguoc = Mathf.Max(.01f, -GioVan); nap.CapNhat(S, tuVan > 0); while (mocTen < TenDuong.Length && TenDuong[mocTen].s < S) mocTen++; }
+            else DatXe(0, 2.2f);
+            coBalo = true; dangDat = false;
             RaiDuong();
+            var giuHat = Random.state; if (Chung) Random.InitState(hatVan ^ 7919);
             RaiChot();
-            CheDoHienTai = CheDo.Chay;
+            if (Chung) Random.state = giuHat;
+            CheDoHienTai = CheDo.Chay; biTom = false;
             manHinh.MoManHinh(CheDo.Chay);
-            manHinh.Bao("3", false);
+            manHinh.Bao(Chung ? "Chuẩn bị" : "3", false);
             amThanh.Keu("dem");
         }
 
         public void TamDung()
         {
             if (CheDoHienTai != CheDo.Chay && CheDoHienTai != CheDo.Nga) return;
+            if (Chung) { moBang = true; khungMo = Time.frameCount; Phim.Khoa = true; manHinh.HienBang(true); return; }      // bạn bè vẫn chạy nên không dừng giờ
             truocDung = CheDoHienTai;
             CheDoHienTai = CheDo.Dung;
             manHinh.MoManHinh(CheDo.Dung);
@@ -222,6 +230,7 @@ namespace XLuc
 
         public void ChayTiep()
         {
+            if (Chung) { moBang = false; Phim.Khoa = false; manHinh.HienBang(false); return; }
             if (CheDoHienTai != CheDo.Dung) return;
             CheDoHienTai = truocDung;
             manHinh.MoManHinh(CheDo.Chay);
@@ -242,6 +251,7 @@ namespace XLuc
         /// <summary>Tới chỗ làm. Thua vì bị công an tóm thì qua BiTom trong CongAn.cs.</summary>
         void KetThuc()
         {
+            if (Chung) { XongChung(ToiNoi); return; }
             bool kip = T <= HanGio, moi = false;
             if (kip)
             {
@@ -266,6 +276,7 @@ namespace XLuc
         // ---------- vòng lặp ----------
         void Update()
         {
+            ChungTruoc();
             if (CheDoHienTai == CheDo.Chay)
             {
                 float lai = Phim.Ngang();
@@ -300,9 +311,11 @@ namespace XLuc
 
             if (Phim.Bam(KeyCode.T)) DoiHopSo();
             if (Phim.Bam(KeyCode.H)) { troLai = !troLai; manHinh.Bao(troLai ? "Giữ thẳng lái: bật" : "Giữ thẳng lái: tắt", false); }
-            if (Phim.Bam(KeyCode.F11)) Screen.fullScreen = !Screen.fullScreen;
+            if (Input.GetKeyDown(KeyCode.F11)) DoiToanManHinh();
+            GiuCoMan();
             bool dong = CheDoHienTai != CheDo.Dung;
             if (dong) thoiTiet.CapNhat(Time.deltaTime, HuongChay() * (CheDoHienTai == CheDo.Het ? 0 : V), amThanh);
+            ChungSau();
             XepCanh(false);
             BanHat();
             manHinh.CapNhatThem();
@@ -310,6 +323,25 @@ namespace XLuc
             bool nghe = CheDoHienTai == CheDo.Chay;
             amThanh.CapNhat(hopSo.Tua, Ga, V, nghe, gioConLai > 0);
             amThanh.CapNhatNen(dong ? thoiTiet.Mua : 0, nghe ? baoThuGan : 0, baoThuCao);
+        }
+
+        float henCoMan; int lanCoMan;
+        /// <summary>Toàn màn hình mà vẽ nhỏ hơn màn hình thì Unity phóng hình lên và làm sai bước chỉnh sáng, cả game tối sầm.
+        /// Vào toàn màn hình bằng đường nào (Alt+Enter, cài đặt cũ lưu trong máy) cũng kéo về đúng cỡ màn hình.</summary>
+        void GiuCoMan()
+        {
+            if (!Screen.fullScreen || Application.isEditor) { lanCoMan = 0; return; }
+            int w = Display.main.systemWidth, h = Display.main.systemHeight;
+            if (Screen.width == w && Screen.height == h || lanCoMan >= 5 || Time.unscaledTime < henCoMan) return;
+            henCoMan = Time.unscaledTime + .5f; lanCoMan++; Screen.SetResolution(w, h, FullScreenMode.FullScreenWindow);
+        }
+
+        /// <summary>F11: toàn màn hình đúng cỡ màn hình, hoặc cửa sổ nhỏ hơn màn hình một chút.</summary>
+        void DoiToanManHinh()
+        {
+            int w = Display.main.systemWidth, h = Display.main.systemHeight; PlayerPrefs.SetInt("cuaSo", Screen.fullScreen ? 1 : 0);
+            if (!Screen.fullScreen) { Screen.SetResolution(w, h, FullScreenMode.FullScreenWindow); return; }
+            float c = Mathf.Min(w * .8f / 16f, h * .8f / 9f); Screen.SetResolution(Mathf.RoundToInt(c * 16f), Mathf.RoundToInt(c * 9f), FullScreenMode.Windowed);
         }
 
         void LenSo()
@@ -335,14 +367,22 @@ namespace XLuc
             if (CheDoHienTai == CheDo.Chay) manHinh.Bao(hopSo.TuDong ? "Số tự động" : "Số tay", false);
         }
 
-        void OnApplicationFocus(bool co) { if (!co && !Application.isEditor && !DangThu) TamDung(); }
+        float lucMat = -1;
+        /// <summary>Bấm qua chỗ khác thì game tự đứng (runInBackground tắt), quay lại thì thấy bảng tạm dừng. Mất focus chưa tới một giây là do đổi toàn màn hình, không tính.</summary>
+        void OnApplicationFocus(bool co)
+        {
+            GhiViec("focus " + co);
+            if (Application.isEditor || DangThu && !ThuMan || Chung) return;
+            if (!co) lucMat = Time.realtimeSinceStartup;
+            else if (lucMat >= 0) { if (Time.realtimeSinceStartup - lucMat > 1f) TamDung(); lucMat = -1; }
+        }
 
         void Buoc(float dt, float lai)
         {
             if (DemNguoc > 0)
             {
                 int cu0 = Mathf.CeilToInt(DemNguoc);
-                DemNguoc -= dt;
+                DemNguoc = Chung ? -GioVan : DemNguoc - dt;
                 hopSo.NoMay(dt, Ga);
                 int moi = Mathf.CeilToInt(DemNguoc);
                 if (moi != cu0) { manHinh.Bao(moi > 0 ? moi.ToString() : "Trễ rồi, chạy!", moi <= 0); amThanh.Keu(moi > 0 ? "dem" : "xuatphat"); }
@@ -471,8 +511,10 @@ namespace XLuc
 
         // ---------- chỗ cắm cho máy lái thử (MayLai.cs), bản chơi thật thì bỏ trống; phím giả đi qua Phim.cs ----------
         partial void GhiViec(string viec);
+        partial void GhiChung();
+        partial void SuaHan(ref float han);
 #if !(UNITY_EDITOR || XLUC_THU)
-        const bool DangThu = false; bool LanCu => false;
+        const bool DangThu = false; bool LanCu => false; bool ThuMan => false;
 #endif
     }
 }

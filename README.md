@@ -8,6 +8,8 @@ Vào mục **Releases**, tải `XLuc-Adventure.zip`, giải nén rồi mở `XLu
 
 Có bản mới thì màn đầu hiện nút cập nhật, bấm là game tự tải đúng phần đã đổi rồi mở lại.
 
+Chơi chung 2 đến 4 người: mọi máy vào chung một mạng Radmin VPN (hoặc chung wifi), một người mở phòng, người khác bấm vào. Game nối thẳng giữa các máy qua UDP cổng 47720, không có máy chủ, không cần tài khoản.
+
 Phím bấm, độ khó và mẹo chơi: xem `DOC-TRUOC.txt`.
 
 ## Mở dự án

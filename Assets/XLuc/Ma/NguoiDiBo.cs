@@ -103,7 +103,7 @@ namespace XLuc
                     // đèn vừa đỏ thì có người băng qua, đi trước mũi xe đang dừng
                     for (int i = 0; i < d.Nga.Length; i++)
                     {
-                        float cho = d.Nga[i] - 7.5f, t = Mathf.Repeat(Time.time + i * 11.3f, ChuKy);
+                        float cho = d.Nga[i] - 7.5f, t = NhipDen(i);
                         if (Mathf.Abs(p.s - cho) < 9f && Mathf.Abs(p.s - cho) > 1f) p.chieu = p.s < cho ? 1 : -1;
                         if (Mathf.Abs(p.s - cho) < 1.2f && d.Rong(cho) < 9f && Ca != CaVu.KiemTra && Mathf.Abs(p.s - S - 1f) > 2.5f && t > Xanh + Vang + .4f && t < Xanh + Vang + 2.5f) p.qua = -ben;
                     }

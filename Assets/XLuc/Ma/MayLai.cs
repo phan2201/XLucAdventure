@@ -40,12 +40,19 @@ namespace XLuc
             public float sat = 99f;                  // bám chết một chỗ ngang này, khỏi né ai: thử trò chạy sát làn ngược chiều
             public bool lanCu = false;               // xe cộ kiểu cũ, để so độ khó
             public float ep_v = 0;                   // ép tốc độ muốn chạy, km/h
+            public int so = 0;                       // chơi chung: phòng đủ mấy người thì chạy, 0 là chơi một mình
+            public bool mo = false;                  // máy này mở phòng
+            public float[] chupGio = new float[0]; public float ruotLuc = 0, teLuc = 0, lechTu = 0; public int cong = 47720;      // chụp theo giờ chung; té lúc mấy giây; đứng cách vạch xuất phát mấy mét
+            public string ten = "Máy"; public float treMang, rungMang, rotMang, tat = 0;      // giả trễ, rung, rớt gói; tat: chạy được mấy giây thì tắt ngang
+            public float[] f11 = new float[0]; public float han = 0;      // giây thứ mấy thì bấm F11; han: chơi chung cho mấy giây thì trễ giờ
             public string ep = "";                   // dựng riêng từng pha trên đường trống: cat, oga, cho, bao-thu, cho-bay, xe-tai, xe-khach
         }
 
         static KichBan kb;
         bool DangThu => kb != null;
         bool LanCu => kb != null && kb.lanCu;
+        bool ThuMan => kb != null && kb.f11.Length > 0;
+        partial void SuaHan(ref float han) { if (kb != null && kb.han > 0) han = kb.han; }
         float henNghi, dichO = 2.2f, henChup = -1, giay, henBatDau = 1.5f, laiMay, docMay, henKet, henLui, henBoKet, datBo;
         bool phanhCu, catTruoc;
         string tenChup;
@@ -67,9 +74,9 @@ namespace XLuc
             if (!File.Exists(f)) return;
             kb = JsonUtility.FromJson<KichBan>(File.ReadAllText(f));
             Directory.CreateDirectory(kb.ra);
-            Application.runInBackground = true;
+            Application.runInBackground = true; tenThu = kb.ten; Mang.ChiMayNay = kb.so > 0; Mang.Cong = kb.cong; Mang.TreThu = kb.treMang; Mang.RungThu = kb.rungMang; Mang.RotThu = kb.rotMang;
             QualitySettings.vSyncCount = 0;                               // đo sức máy, không đo tần số màn hình
-            if (Application.isBatchMode) Time.captureFramerate = 30;      // không vẽ hình thì chạy nhanh hết cỡ, mỗi khung là 1/30 giây, bên trong vẫn chia bước 1/80
+            if (kb.so > 0) Application.targetFrameRate = 60; else if (Application.isBatchMode) Time.captureFramerate = 30;      // không vẽ hình thì chạy nhanh hết cỡ, mỗi khung là 1/30 giây, bên trong vẫn chia bước 1/80
             if (kb.hat != 0) UnityEngine.Random.InitState(kb.hat);
         }
 
@@ -84,6 +91,15 @@ namespace XLuc
                 ChupHinh(tenChup);
                 if (--conLoat > 0) henChup = kb.nhipLoat;
             }
+            for (int i = 0; i < kb.f11.Length; i++)
+            {
+                float t = Time.realtimeSinceStartup - kb.f11[i];
+                if (t > 0 && daF11.Add(i * 4)) { ChupHinh($"f11-{i}-truoc"); GhiManHinh("truoc"); }
+                if (t > .3f && daF11.Add(i * 4 + 1)) DoiToanManHinh();
+                if (t > 1.5f && daF11.Add(i * 4 + 2)) { ChupHinh($"f11-{i}-sau"); GhiManHinh("sau"); }
+                if (t > 4f && daF11.Add(i * 4 + 3)) { ChupHinh($"f11-{i}-sau4"); GhiManHinh("sau 4 giay"); }
+            }
+            if (kb.so > 0 && ThuChung()) return;
             if (CheDoHienTai == CheDo.MoDau || CheDoHienTai == CheDo.Het)
             {
                 float cu = henBatDau;
@@ -104,7 +120,7 @@ namespace XLuc
                 VaoLuot();
                 return;
             }
-            if (CheDoHienTai == CheDo.Dung) { if ((henBatDau -= Time.unscaledDeltaTime) < 0) ChayTiep(); return; }
+            if (CheDoHienTai == CheDo.Dung) { if (!ThuMan && (henBatDau -= Time.unscaledDeltaTime) < 0) ChayTiep(); return; }
             if (kb.dungO > 0 && S > kb.dungO) { kb.dungO = 0; TamDung(); henBatDau = 1.2f; tenChup = "tam-dung"; henChup = .6f; return; }
             if (T > 2f && --boKhung < 0)
             {
@@ -120,6 +136,67 @@ namespace XLuc
             if (CheDoHienTai == CheDo.Nga && !dangDat) { d.Chieu(pXe, S, out float sx, out float ox); loMepXe = Mathf.Max(loMepXe, Mathf.Abs(ox) - d.Rong(sx)); }
             giuPhim.Clear(); laiMay = docMay = 0;
             if (CheDoHienTai == CheDo.Chay) NghiLai(); else NghiBo();
+        }
+
+        readonly HashSet<int> daF11 = new HashSet<int>();
+        void GhiManHinh(string k) => GhiSo($"MANHINH {k}: {Screen.width}x{Screen.height} {Screen.fullScreenMode} man={Display.main.systemWidth}x{Display.main.systemHeight} focus={Application.isFocused} che={CheDoHienTai} vsync={QualitySettings.vSyncCount} chat={QualitySettings.GetQualityLevel()}");
+
+        // ---------- thử chơi chung: mở nhiều game trên một máy ----------
+        int buocThu; bool coVan; float henXem, henGhi;
+        bool ThuChung()
+        {
+            bool nghi = CheDoHienTai is CheDo.MoDau or CheDo.Het;
+            if (!nghi)
+            {
+                if (!coVan) { coVan = true; soLuot++; daChup.Clear(); khungHinh.Clear(); henKet = henLui = 0; xauNhat = 0; boKhung = 10; loMep = loMepXe = -99f; dichO = o; if (kb.lechTu != 0) { DatXe(S + kb.lechTu, 2.2f); sTruoc = S; RaiTinh(); nap.CapNhat(S, true); } }
+                for (int i = 0; i < kb.chupGio.Length; i++) if (GioVan > kb.chupGio[i] && daChup.Add(1000 + i)) ChupHinh("gio" + kb.chupGio[i].ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+                if (kb.ruotLuc > 0 && GioVan > kb.ruotLuc && daChup.Add(998)) { float xa = 1e9f; foreach (Chot c in chot) if (Mathf.Abs(c.s - S) < xa) { xa = Mathf.Abs(c.s - S); chotGoi = c; } chotGoi.s = S - 14f; toiGi = "Thử rượt."; BatDauRuot(); }
+                if (kb.teLuc > 0 && GioVan > kb.teLuc && daChup.Add(999)) NgaXe("Té thử!", -Toi, 12f, true);
+                if (kb.tat > 0 && GioVan > kb.tat) { GhiSo("TAT-NGANG"); System.Diagnostics.Process.GetCurrentProcess().Kill(); }
+                return false;
+            }
+            if (coVan)
+            {
+                if (CheDoHienTai == CheDo.Het)
+                {
+                    henXem += Time.deltaTime; if (henXem > 6f && henXem - Time.deltaTime <= 6f) ChupHinh("ngoi-xem");
+                    if (!vanHet) { henBatDau = 4f; return true; }
+                    float cu = henBatDau; henBatDau -= Time.deltaTime; if (cu >= 2.5f && henBatDau < 2.5f) { ChupHinh("xep-hang"); foreach (NguoiChoi p in phong) GhiSo($"HANG {p.ten} kq={p.kq} gio={p.gio:0.00} te={p.nga}"); }
+                    if (henBatDau > 0) return true;
+                    if (soLuot < kb.luot) { if (LaChuPhong) VanMoi(); return true; }
+                }
+                else if (soLuot < kb.luot) { coVan = false; henXem = 0; henBatDau = 1f; GhiSo("ve phong cho, nguoi=" + phong.Count); return true; }
+                if (CheDoHienTai == CheDo.MoDau || henBatDau < (kb.mo ? -2f : 0f)) { GhiSo("ve man dau: " + manHinh.LoiCuoi); GhiSo("XONG"); kb = null; Application.Quit(); } else henBatDau -= Time.deltaTime;
+                return true;
+            }
+            henBatDau -= Time.deltaTime;
+            if (buocThu == 0 && henBatDau < 0)
+            {
+                Phim.MayGiu = giuPhim.Contains; Phim.MayBam = bamPhim.Contains; Phim.MayLai = () => new Vector2(laiMay, docMay); hopSo.TuDong = true;
+                manHinh.VeTimPhong(""); buocThu = 1; henBatDau = kb.mo ? .2f : 2.6f;
+                if (kb.mo) { DoKho = (MucDo)kb.muc; muc = CacMuc[kb.muc]; Troi = (KieuTroi)kb.troi; }
+            }
+            else if (buocThu == 1 && henBatDau < 0)
+            {
+                if (kb.mo) { MoPhong(); buocThu = 2; henBatDau = 1f; return true; }
+                if (PhongThay == null || PhongThay.Count == 0) return true;
+                ChupHinh("tim-phong"); GhiSo("thay phong: " + PhongThay[0].ten + " " + PhongThay[0].so); VaoPhong(PhongThay[0].ep); buocThu = 2;
+            }
+            else if (buocThu == 2 && kb.mo && phong.Count >= kb.so && henBatDau < 0) { buocThu = 3; henBatDau = 1.5f; ChupHinh("phong-cho"); }
+            else if (buocThu == 3 && henBatDau < 0) { BatDauChung(kb.tu); }
+            return true;
+        }
+        /// <summary>Ghi chỗ của xe cộ và bạn chơi theo giờ chung để đem so giữa các máy.</summary>
+        partial void GhiChung()
+        {
+            if (kb == null || GioVan < henGhi) { if (GioVan < 0) henGhi = 0; return; }
+            henGhi = GioVan + 1f; var b = new System.Text.StringBuilder(); float g = GioVan;
+            string F(float x) => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+            b.Append($"TOI {F(g)} {ToiLa} {F(S)} {F(o)} {F(V)} {(int)CheDoHienTai} den={(d.Nga.Length > 0 ? F(NhipDen(0)) : "")} xe={xe.Count} tre={F(LaChuPhong ? 0 : mang.ban[0].tre)} ton={F(tonCong / Mathf.Max(1, tonSo) * 1000f)}/{F(tonNhat * 1000f)}ms nhan={mang.Nhan} gui={mang.Gui}\n");
+            foreach (var h in hinh) if (h.Value.coTin) { d.Chieu(h.Value.p, h.Value.tt.S, out float bs, out float bo); b.Append($"BAN {F(g)} {h.Key} {F(bs)} {F(bo)} {F(h.Value.tt.V)} {h.Value.tt.kieu}\n"); }
+            foreach (Vat f in xe) if (!f.bo && Mathf.Abs(f.s - S) < 125f) b.Append($"XE {F(g)} {f.ma} {f.k.ten} {f.mauSo} {(int)f.vai} {F(f.s)} {F(f.o)} {F(f.vai == Vai.Xe ? f.that : f.v)} {F(f.vai == Vai.Ngang ? f.vNgang : 0)}\n");
+            foreach (OGa p in oga) b.Append($"OGA {F(g)} {F(p.s)} {F(p.o)}\n"); foreach (BaiCat p in cat) b.Append($"CAT {F(g)} {F(p.s)} {F(p.dai)}\n"); foreach (Chot p in chot) if (g < 2f) b.Append($"CHOT {F(g)} {F(p.s)} {F(p.o)}\n");
+            File.AppendAllText(Path.Combine(kb.ra, "chung.txt"), b.ToString());
         }
 
         void VaoLuot()

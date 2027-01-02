@@ -224,7 +224,7 @@ namespace XLuc
                 {
                     if (q.vai == Vai.Thung)
                     {
-                        q.bo = true; V *= 0.72f; rung = 0.6f; loang = Mathf.Max(loang, 0.55f);
+                        q.bo = true; BaoDung(q, 2); V *= 0.72f; rung = 0.6f; loang = Mathf.Max(loang, 0.55f);
                         amThanh.Keu("xop"); manHinh.Bao("Vướng thùng xốp!", vang: false);
                         hieuUng.Bui(viTri + Vector3.up * 0.5f, Toi * V, 26, new Color(0.95f, 0.95f, 0.93f, 0.9f), vunNho: true);
                         continue;
@@ -252,6 +252,7 @@ namespace XLuc
                     Vector3 huong = viTri - d.Diem((s0 + s1) * 0.5f, q.o); huong.y = 0f;
                     huong = (huong.normalized + (vKia - Toi * V).normalized * 1.3f).normalized;
                     if (q.vai == Vai.Ngang) q.vNgang *= 0.25f; else if (q.vai == Vai.Xe) q.that *= 0.35f;
+                    BaoDung(q, 0);
                     NgaXe(loi, huong, vTuong, !cho);
                     return;
                 }

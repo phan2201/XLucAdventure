@@ -236,6 +236,6 @@ namespace XLuc
             guong.CapNhat(mayQuay, S, thoiTiet.Uot, thoiTiet.Dem, CheDoHienTai != CheDo.Dung);
             vatPho.Ve(S); rungCay.Ve(S); CapNhatDem();
         }
-        private void OnDestroy() => guong?.Huy();
+        private void OnDestroy() { DonMang(); guong?.Huy(); }
     }
 }

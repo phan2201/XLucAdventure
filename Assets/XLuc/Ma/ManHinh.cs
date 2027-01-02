@@ -41,14 +41,15 @@ namespace XLuc
             kyLuc = g.Q<Label>("kyLuc"); kyLucMoi = g.Q<Label>("kyLucMoi"); fps = g.Q<Label>("fps"); chop = g.Q("chop");
             suc = g.Query(className: "suc").ToList().ToArray();
             g.Q<Button>("nutVao").clicked += () => troChoi.BatDau();
-            g.Q<Button>("nutLai").clicked += () => troChoi.BatDau();
+            g.Q<Button>("nutLai").clicked += () => { if (troChoi.Chung) troChoi.VanMoi(); else troChoi.BatDau(); };
+            GanPhong(g);
             g.Q<Button>("nutTiep").clicked += () => troChoi.ChayTiep();
             g.Q<Button>("nutLai2").clicked += () => troChoi.BatDau();
             nutCapNhat = g.Q<Button>("nutCapNhat");
             nutCapNhat.clicked += BamCapNhat;
             g.Q<Label>("phienBan").text = "Phiên bản " + Application.version;
             if (capNhat == null) { capNhat = new CapNhatGame(); capNhat.Hoi(); }
-            foreach (string t in new[] { "nutVeDau", "nutVeDau2" }) g.Q<Button>(t).clicked += () => troChoi.VeDau();
+            foreach (string t in new[] { "nutVeDau", "nutVeDau2" }) g.Q<Button>(t).clicked += () => { if (troChoi.CoPhong) { troChoi.RoiPhong(); VeTimPhong(""); } else troChoi.VeDau(); };
             foreach (string t in new[] { "nutThoat", "nutThoat2", "nutThoat3" }) g.Q<Button>(t).clicked += Application.Quit;
             Button tieng = g.Q<Button>("nutTieng");
             tieng.clicked += () =>
@@ -89,7 +90,8 @@ namespace XLuc
 
         public void MoManHinh(CheDo c)
         {
-            Hien(moDau, c == CheDo.MoDau);
+            Hien(moDau, c == CheDo.MoDau && oPhong == 0); XepPhong(c == CheDo.MoDau);
+            if (!troChoi.Chung && nutLai_ != null) { SuaNutVe(false); nutLai_.text = "Chạy lại"; Hien(nutLai_, true); Hien(bangDiem, true); Hien(bangChung, false); }
             Hien(tamDung, c == CheDo.Dung);
             Hien(ketQua, c == CheDo.Het);
             Hien(hud, c == CheDo.Chay);
@@ -99,6 +101,7 @@ namespace XLuc
 
         public void HienCaiDat(TroChoi t)
         {
+            VePhong();
             nutMuc.text = "Độ khó: " + t.TenDoKho.ToLower();
             nutTroi.text = "Trời: " + t.TenTroi;
             HienHopSo(t.hopSo.TuDong);

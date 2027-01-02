@@ -26,7 +26,7 @@ namespace XLuc
 
         void LamKho(float dt)
         {
-            if (CheDoHienTai != CheDo.Chay || LanCu) return;
+            if (!(Chung ? tieuChay : CheDoHienTai == CheDo.Chay) || LanCu) return;
             bool tim = d.Giua(S) <= 0 && o < .85f && V > 5f;
             bamTim = Mathf.MoveTowards(bamTim, tim ? 1f : 0f, dt / (tim ? 4f : 6f));
             if ((henVuot -= dt * (1f + 2.5f * bamTim)) < 0) henVuot = TimXeVuot() ? Random.Range(11f, 20f) * muc.thua : .35f;
@@ -49,7 +49,8 @@ namespace XLuc
                 if (Mathf.Abs(Duong.LechGoc(d.Huong(S), d.Huong(f.s))) > 14f || Mathf.Abs(Duong.LechGoc(d.Huong(S), d.Huong((S + f.s) * .5f))) > 10f) continue;
                 float n = f.k.nuaRong, den = Mathf.Clamp(o, .3f, .75f), le = d.Rong(gap) - .4f;
                 bool duoc = true;
-                foreach (BaiCat c in cat) if (c.s - 20f < gap && c.s + c.dai + 20f > gap) duoc = false;
+                if (Chung) { foreach (Mon c in mon) if (c.loai == 99 && c.s - 20f < gap && c.s + 39f > gap) duoc = false; }
+                else foreach (BaiCat c in cat) if (c.s - 20f < gap && c.s + c.dai + 20f > gap) duoc = false;
                 foreach (Vat g in xe)
                 {
                     if (!duoc || g == f || g.bo || g.s < S - 15f || g.s > f.s + 5f) continue;
@@ -66,7 +67,7 @@ namespace XLuc
             }
             if (chon == null) return false;
             chon.vuot = 1; chon.oCu = chon.o0; chon.dich = oDen; chon.gio = 0; chon.v = chon.v0 *= 1.15f;
-            amThanh.Keu("coi");
+            KeuO("coi");
             GhiViec("vuot-au"); GhiViec($"  {chon.k.ten} x={chon.s - S:0} tu={chon.o0:0.0} den={oDen:0.0}");
             return true;
         }
@@ -103,7 +104,7 @@ namespace XLuc
             }
             if (chon == null) return false;
             chon.phanh = Random.Range(1.7f, 3f); chon.vPhanh = chon.that; chon.bien = Random.value < .45f ? 0f : Random.Range(1.5f, 3.5f);
-            amThanh.Keu("rit");
+            KeuO("rit");
             GhiViec("phanh-gap"); GhiViec($"  {chon.k.ten} x={gan:0} v={chon.that * 3f:0}");
             return true;
         }

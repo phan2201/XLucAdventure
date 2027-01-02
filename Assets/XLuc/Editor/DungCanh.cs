@@ -101,7 +101,7 @@ namespace XLuc.CaiDat
             PlayerSettings.companyName = "XLuc";
             PlayerSettings.productName = "XLuc Adventure";
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.resizableWindow = true;
             PlayerSettings.defaultIsNativeResolution = true;
             PlayerSettings.runInBackground = false;
             // game đọc phím theo lối cũ (Input Manager), dự án nào chỉ bật lối mới thì bật cả hai

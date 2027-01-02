@@ -116,7 +116,7 @@ namespace XLuc
         }
         private void DangKiem(float dt)
         {
-            V = 0f; henCa -= dt; T += HanGio * 60f / GiayDongHo * phatPhut * dt / 5.5f;   // đồng hồ trôi nhanh trong lúc lập biên bản
+            V = 0f; henCa -= dt; float mat = HanGio * 60f / GiayDongHo * phatPhut * dt / 5.5f; T += mat; tPhat += mat;   // đồng hồ trôi nhanh trong lúc lập biên bản
             if (henCa > 0f) return;
             SoPhat++; Ca = CaVu.Khong; nguoiCa = 6f; foreach (var c in doi) if (c.t) Destroy(c.t.gameObject); doi.Clear();
             manHinh.Bao($"Phạt xong, mất {phatPhut} phút. Đi đi!", vang: false); amThanh.Keu("xuatphat");
@@ -179,6 +179,7 @@ namespace XLuc
         }
         private void BiTom()
         {
+            if (Chung) { XongChung(BiTomKQ); return; }
             biTom = true; Ca = CaVu.Khong; V = 0f; CheDoHienTai = CheDo.Het; amThanh.Keu("thua");
             manHinh.HienBiTom(toiGi, DongHo(T, HanGio), Mathf.Min(S, d.Dich), VMax * 3f, SoSat, SoCaPhe, SoNga); GhiViec("bi-tom"); GhiViec("ket-qua");
         }

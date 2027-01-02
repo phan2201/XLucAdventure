@@ -233,17 +233,17 @@ namespace XLuc
                 Vat q = xe[i];
                 if (q.bo || q.vai == Vai.Cho || q.vai == Vai.ChoBay || q.vai == Vai.Thung || Mathf.Abs(q.s - S) > 30f) continue;
                 Vector3 vq = q.vai == Vai.Ngang ? d.PhaiDuong(q.s) * q.vNgang : d.ToiDuong(q.s) * (q.vai == Vai.Xe ? q.that : q.v);
-                float nhanh = vq.magnitude; DeChung(q);
+                float nhanh = vq.magnitude; if (!Chung) DeChung(q);
                 if (nhanh < 1.5f) continue;
                 if (henTranh <= 0f && buocNga != BuocNga.Bay && ChamVat(q, S, o, 0.3f))
                 {
-                    henTranh = 2.6f; HamXe(q);
+                    henTranh = 2.6f; HamXe(q); BaoDung(q, 1);
                     VangNguoi(vq * 0.55f + d.PhaiDuong(q.s) * Mathf.Sign(o - q.o) * 1.6f, "Lại bị tông!");
                 }
                 d.Chieu(pXe, S, out float sx, out float ox);
                 if (xeCao <= 0.02f && vXe.sqrMagnitude < 1f && ChamVat(q, sx, ox, 0.42f))
                 {
-                    bool cam = dangDat; HamXe(q); VangXe(vq * 0.7f + d.PhaiDuong(q.s) * Mathf.Sign(ox - q.o) * 1.2f);
+                    bool cam = dangDat; HamXe(q); BaoDung(q, 1); VangXe(vq * 0.7f + d.PhaiDuong(q.s) * Mathf.Sign(ox - q.o) * 1.2f);
                     if (cam && henTranh <= 0f) { henTranh = 1.5f; VangNguoi(vq * 0.4f, "Xe bị tông văng luôn!"); } else manHinh.Bao("Xe mình bị tông văng rồi!", vang: true);
                 }
             }
@@ -276,11 +276,12 @@ namespace XLuc
         }
 
         /// Lúc mình đứng lại, xe phía sau vẫn phải chạy tới (bản cũ chỉ sinh xe trước mặt).
-        private void XeDenSau(float dt)
+        private void XeDenSau(float dt) { if (!Chung) SinhXeSau(dt); }
+        private void SinhXeSau(float dt)
         {
             if ((henXeSau -= dt) > 0f) return;
             float day = d.Dong(S); henXeSau = Random.Range(2.2f, 5.5f) * Mathf.Lerp(1.5f, 0.7f, day) * muc.thua;
-            float s = S - 105f; if (s < -15f) return;
+            float s = S - 105f; if (s < -15f || Chung && CoAiThay(s, 400f)) return;
             bool may = Random.value < 0.75f; float g = d.Giua(s), r = d.Rong(s);
             Vat q = ThemXe(may ? "xm" : "oc", s, g > 0f || r > 5f ? Mathf.Lerp(g + 1.1f, r - (may ? 0.8f : 1.6f), Random.value) : may ? Random.Range(0.9f, 3.9f) : Random.Range(1.3f, 2.2f), ngay: false);
             if (q != null) q.v = q.v0 = q.that = q.k.tocDo * Random.Range(0.85f, 1.25f);

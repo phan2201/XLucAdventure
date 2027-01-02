@@ -22,7 +22,7 @@ namespace XLuc
         {
             Transform c = mayQuay.transform; float dt = Time.deltaTime;
             Vector2 ch = CheDoHienTai is CheDo.Chay or CheDo.Nga ? Phim.Chuot() * nhayChuot : Vector2.zero;
-            if (CheDoHienTai is CheDo.Chay or CheDo.Nga) { if (Cursor.lockState != CursorLockMode.Locked && !Phim.LaMay) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } }
+            if (CheDoHienTai is CheDo.Chay or CheDo.Nga && !moBang) { if (Cursor.lockState != CursorLockMode.Locked && !Phim.LaMay) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; } }
             else if (Cursor.lockState != CursorLockMode.None) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             Vector3 rungV = CheDoHienTai == CheDo.Dung ? Vector3.zero : Random.insideUnitSphere * rung * 0.05f;
             float muonFov = 66f + Mathf.Clamp01(V / 32f) * 12f + (tangToc > 0f ? 6f : 0f) - (chamLai > 0f ? 5f : 0f);

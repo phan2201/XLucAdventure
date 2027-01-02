@@ -36,10 +36,14 @@ namespace XLuc
         {
             lock (khoa)
             {
-                nots[dauNot] = new Not { batDau = gio + tre, dai = dai, f0 = f0, f1 = f1 > 0 ? f1 : f0, to = to, kieu = kieu };
+                nots[dauNot] = new Not { batDau = gio + tre, dai = dai, f0 = f0, f1 = f1 > 0 ? f1 : f0, to = to * he, kieu = kieu };
                 dauNot = (dauNot + 1) % nots.Length;
             }
         }
+
+        float he = 1f;
+        /// <summary>Tiếng ở xa vọng lại: to là 0 tới 1.</summary>
+        public void Keu(string k, float to) { if (to < .02f) return; he = to; Keu(k); he = 1f; }
 
         public void Keu(string k)
         {
