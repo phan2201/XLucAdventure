@@ -153,7 +153,7 @@ namespace XLuc
             }
             else DiBo(dt);
             d.Chieu(nguoi, S, out float s2, out float o2); S = s2; o = oMuon = o2; V = 0f; viTri = nguoi; nguoi.y = CaoDat(nguoi);
-            XeTongNguoi();
+            if (Ca != CaVu.KiemTra) XeTongNguoi();      // đang bị công an giữ thì xe cộ chừa ra
             ChayXeCo(dt); XeDenSau(dt);
         }
 
@@ -163,6 +163,12 @@ namespace XLuc
             float h = matNgang * Mathf.Deg2Rad; var t = new Vector3(Mathf.Sin(h), 0f, Mathf.Cos(h)); var p = new Vector3(Mathf.Cos(h), 0f, -Mathf.Sin(h));
             Vector3 muon = Vector3.ClampMagnitude(t * toi + p * ngang, 1f) * (giu > 0f ? 0f : dangDat ? 1.9f : chay ? 5.2f : 2.9f);
             vNguoi = Vector3.MoveTowards(vNguoi, muon, dt * 16f);
+            if (Ca == CaVu.KiemTra)
+            {   // đang bị giam: đứng yên, khỏi nhặt khỏi dắt
+                vNguoi = Vector3.zero; giu = TienGiu = 0f; viecGiu = null; NhacNga = null; bamF = false; cuiNhat = Mathf.MoveTowards(cuiNhat, 0f, dt * 3.5f);
+                if (!dangDat && xeLat > 20f && xeLat < 82f && xeCao <= 0f) xeLat = Mathf.MoveTowards(xeLat, 82f, dt * 200f);
+                return;
+            }
             Vector3 truoc = nguoi;
             if (dangDat)
             {

@@ -4,9 +4,10 @@ namespace XLuc
 {
     /// Công an: chốt bắn tốc độ và chốt đèn đỏ. Vi phạm -> thổi còi bắt tấp vô -> dừng thì kiểm tra, mất giờ;
     /// chạy luôn thì bị rượt; bị tóm là thua; cắt đuôi hoặc đủ lâu thì thôi.
+    /// Chơi chung thì khác: tấp vào kiểm tra bị giữ 5 giây, bị tóm thì giam 15 giây, hết giờ giam chạy tiếp, đồng hồ không bị trừ thêm.
     public partial class TroChoi
     {
-        public enum CaVu { Khong, Goi, KiemTra, Ruot }
+        public enum CaVu { Khong, Goi, KiemTra, Ruot, Tom }      // Tom: chơi chung vừa bị tóm, đang bị ép dừng
         private class Chot { public float s, o; public int den = -1; public bool xong; public Transform nguoi, xe; }
         private class XeCA { public Transform t; public Vector3 p; public float v, huong, moc, nghieng, cho, lech, s = -999f, o; public Renderer[] chop; }
         private readonly List<Chot> chot = new List<Chot>();
@@ -21,13 +22,19 @@ namespace XLuc
         public static float quaCho = 5f;            // được lố bao nhiêu km/h mới bị thổi
         public static float hanTap = 11f;           // giây để tấp vô
         public static float ruotToiDa = 38f;        // rượt lâu nhất bao nhiêu giây
+        public const float giayKiem = 5f, giayGiam = 15f;      // chơi chung: giữ bao nhiêu giây khi tự tấp vào, khi bị tóm
+        private bool giam; private float thaLuc;
+        /// Chơi chung: đang bị giam vì bị tóm.
+        public bool BiGiam => Ca == CaVu.Tom || giam && Ca == CaVu.KiemTra;
+        /// Chơi chung: còn bị giữ mấy giây.
+        public float GiamCon => Chung && Ca == CaVu.KiemTra ? Mathf.Max(0f, thaLuc - GioVan) : 0f;
         public static float xaCatDuoi = 150f;       // bỏ xa bấy nhiêu mét trong 4 giây là thoát
 
         private void XoaCongAn()
         {
             foreach (var c in chot) { if (c.nguoi) Destroy(c.nguoi.gameObject); if (c.xe) Destroy(c.xe.gameObject); }
             foreach (var c in doi) if (c.t) Destroy(c.t.gameObject);
-            chot.Clear(); doi.Clear(); vet.Clear(); Ca = CaVu.Khong; TienTom = 0f; GanCA = 999f; biTom = false; nguoiCa = 0f; sTruoc = S;
+            chot.Clear(); doi.Clear(); vet.Clear(); Ca = CaVu.Khong; TienTom = 0f; GanCA = 999f; biTom = giam = false; nguoiCa = 0f; sTruoc = S;
         }
 
         private void RaiChot()
@@ -72,6 +79,7 @@ namespace XLuc
                 case CaVu.Goi: DangGoi(dt); break;
                 case CaVu.KiemTra: DangKiem(dt); break;
                 case CaVu.Ruot: DangRuot(dt); break;
+                case CaVu.Tom: DangTom(dt); break;
             }
             sTruoc = S;
         }
@@ -108,15 +116,23 @@ namespace XLuc
         }
         private void BatDauKiem()
         {
-            GhiViec("kiem-tra"); Ca = CaVu.KiemTra; henCa = 5.5f; V = 0f;
+            GhiViec(giam ? "giam" : "kiem-tra"); Ca = CaVu.KiemTra; henCa = 5.5f; V = 0f; thaLuc = GioVan + (giam ? giayGiam : giayKiem);
             foreach (var c in doi) if (c.t) Destroy(c.t.gameObject); doi.Clear();
-            var x = canh.Dung("canhsat", kho); var p = viTri - Phai * 0.95f + Toi * 2.5f; p.y = CaoDat(p);
-            x.SetPositionAndRotation(p, Quaternion.LookRotation(viTri - p)); doi.Add(new XeCA { t = x, p = p });
-            manHinh.Bao("Mời anh xuất trình giấy tờ", vang: false);
+            var x = canh.Dung("canhsat", kho); var p = DangBo ? nguoi + Quaternion.Euler(0f, matNgang, 0f) * new Vector3(-0.5f, 0f, 1.9f) : viTri - Phai * 0.95f + Toi * 2.5f; p.y = CaoDat(p);
+            x.SetPositionAndRotation(p, Quaternion.LookRotation(Vector3.Scale(viTri - p, new Vector3(1f, 0f, 1f)))); doi.Add(new XeCA { t = x, p = p });
+            manHinh.Bao(giam ? $"Bị tóm! Giam {giayGiam:0} giây" : "Mời anh xuất trình giấy tờ", vang: giam);
         }
         private void DangKiem(float dt)
         {
-            V = 0f; henCa -= dt; float mat = HanGio * 60f / GiayDongHo * phatPhut * dt / 5.5f; T += mat; tPhat += mat;   // đồng hồ trôi nhanh trong lúc lập biên bản
+            V = 0f;
+            if (Chung)
+            {   // đếm theo giờ chung nên máy nhanh máy chậm gì cũng bị giữ bằng nhau
+                TienTom = GiamCon / (giam ? giayGiam : giayKiem); if (GiamCon > 0f) return;
+                GhiViec(giam ? "tha" : "kiem-xong"); SoPhat++; Ca = CaVu.Khong; TienTom = 0f; nguoiCa = giam ? 14f : 6f; dau = Mathf.Max(dau, 1.2f); henTranh = Mathf.Max(henTranh, 2f);
+                foreach (var c in doi) if (c.t) Destroy(c.t.gameObject); doi.Clear();
+                manHinh.Bao(giam ? "Hết giờ giam, chạy tiếp!" : "Xong rồi, đi đi!", vang: giam); amThanh.Keu("xuatphat"); giam = false; return;
+            }
+            henCa -= dt; T += HanGio * 60f / GiayDongHo * phatPhut * dt / 5.5f;   // đồng hồ trôi nhanh trong lúc lập biên bản
             if (henCa > 0f) return;
             SoPhat++; Ca = CaVu.Khong; nguoiCa = 6f; foreach (var c in doi) if (c.t) Destroy(c.t.gameObject); doi.Clear();
             manHinh.Bao($"Phạt xong, mất {phatPhut} phút. Đi đi!", vang: false); amThanh.Keu("xuatphat");
@@ -179,9 +195,15 @@ namespace XLuc
         }
         private void BiTom()
         {
-            if (Chung) { XongChung(BiTomKQ); return; }
+            if (Chung) { GhiViec("bi-tom"); giam = true; Ca = CaVu.Tom; TienTom = 0f; GanCA = 999f; amThanh.Keu("thua"); return; }
             biTom = true; Ca = CaVu.Khong; V = 0f; CheDoHienTai = CheDo.Het; amThanh.Keu("thua");
             manHinh.HienBiTom(toiGi, DongHo(T, HanGio), Mathf.Min(S, d.Dich), VMax * 3f, SoSat, SoCaPhe, SoNga); GhiViec("bi-tom"); GhiViec("ket-qua");
+        }
+        /// Chơi chung, vừa bị tóm: ép xe dừng hẳn, đang văng thì đợi đứng dậy, rồi mới tính giờ giam.
+        private void DangTom(float dt)
+        {
+            V = Mathf.MoveTowards(V, 0f, dt * 16f);
+            if (DangBo ? buocNga == BuocNga.Di : V < 0.7f) BatDauKiem();
         }
     }
 }

@@ -135,11 +135,11 @@ namespace XLuc
                 Hien(dongHang[i], i < ds.Count); if (i >= ds.Count) continue;
                 var (p, s) = ds[i]; float c = s - troChoi.S; bool toi = p.id == troChoi.ToiLa;
                 dongHang[i].style.color = toi ? Color.white : Color.Lerp(TroChoi.MauBan[p.id % 4], Color.white, .3f);
-                dongHang[i].text = $"{i + 1}. {p.ten}" + (p.kq != 0 ? ", " + TenKQ(p.kq) : toi ? "" : (c >= 0 ? "  trước " : "  sau ") + Met(Mathf.Abs(c)));
+                dongHang[i].text = $"{i + 1}. {p.ten}" + (p.kq != 0 ? ", " + TenKQ(p.kq) : troChoi.DangGiam(p.id) ? ", bị giam" : toi ? "" : (c >= 0 ? "  trước " : "  sau ") + Met(Mathf.Abs(c)));
             }
         }
         static string Met(float m) => m < 1000f ? $"{m:0} m" : $"{m / 1000f:0.0} km".Replace((char)46, (char)44);
-        static string TenKQ(int k) => k == TroChoi.ToiNoi ? "tới nơi" : k == TroChoi.BiTomKQ ? "bị tóm" : k == TroChoi.TreGio ? "trễ giờ" : "rời phòng";
+        static string TenKQ(int k) => k == TroChoi.ToiNoi ? "tới nơi" : k == TroChoi.TreGio ? "trễ giờ" : "rời phòng";
 
         /// <summary>Ai tới trước đứng trước, rồi tới người đang chạy, rồi người đã thua.</summary>
         List<(TroChoi.NguoiChoi p, float s)> Hang()
@@ -155,7 +155,7 @@ namespace XLuc
         {
             TroChoi.NguoiChoi m = t.phong.Find(p => p.id == t.ToiLa); if (m == null) return;
             int h = t.HangToi();
-            tieuDe.text = m.kq == TroChoi.ToiNoi ? h == 1 ? "Thắng rồi!" : $"Về thứ {h}" : m.kq == TroChoi.BiTomKQ ? "Bị tóm rồi" : "Trễ mất rồi";
+            tieuDe.text = m.kq == TroChoi.ToiNoi ? h == 1 ? "Thắng rồi!" : $"Về thứ {h}" : "Trễ mất rồi";
             loiKe.text = t.VanHet ? t.LaChuPhong ? "Cả phòng xong hết rồi. Bấm Ván mới để về phòng chờ." : "Cả phòng xong hết rồi. Đợi chủ phòng mở ván mới." : t.LaChuPhong ? "Còn người đang chạy, ngồi coi nha. M thoát là phòng đóng luôn đó." : "Còn người đang chạy, ngồi coi nha.";
             Hien(kyLucMoi, false); Hien(bangDiem, false); Hien(bangChung, true); bangChung.Clear();
             int i = 0;

@@ -55,7 +55,8 @@ CHƠI CHUNG 2 ĐẾN 4 NGƯỜI
    bấm Change settings, tìm xlucadventure rồi đánh dấu cả Private và Public. Lỡ bấm Cancel ở bảng hỏi là Windows chặn luôn.
 5. Chủ phòng chọn độ khó, trời rồi bấm Bắt đầu chạy.
 Xe cộ, chó, đèn đỏ, ổ gà, trời của mọi máy giống nhau. Bạn bè không tông nhau. Người đi bộ trên vỉa hè thì mỗi máy một kiểu.
-Ai tới trước là thắng. Bị công an tóm hoặc trễ giờ thì người đó thua, mấy người còn lại chạy tiếp, mình ngồi coi.
+Ai tới trước là thắng. Trễ giờ thì người đó thua, mấy người còn lại chạy tiếp, mình ngồi coi.
+Công an lúc chơi chung: nghe thổi mà tấp vào thì bị giữ 5 giây rồi đi. Bỏ chạy bị tóm thì giam 15 giây rồi chạy tiếp, không thua.
 Bấm Esc chỉ hiện bảng, ván vẫn chạy. Chủ phòng thoát là phòng đóng.
 
 CÔNG AN

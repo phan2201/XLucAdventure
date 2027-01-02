@@ -18,7 +18,7 @@ namespace XLuc
         // ---------- phòng ----------
         Mang mang; Mang.TimPhong tim;
         bool vanChung, moBang, vanHet;
-        byte vanSo; double vanBatDau; int hatVan; float hanVan, tuVan, tPhat; KieuTroi troiVan = KieuTroi.Nang;
+        byte vanSo; double vanBatDau; int hatVan; float hanVan, tuVan; KieuTroi troiVan = KieuTroi.Nang;
         double henGui, henBaoPhong, henDoiTroiChung; int nhipGui;
 
         public bool Chung => vanChung;
@@ -32,7 +32,7 @@ namespace XLuc
 
         /// <summary>Một người trong phòng, và kết quả của người đó trong ván.</summary>
         public class NguoiChoi { public int id, kq, nga; public string ten = ""; public float gio, tre; }
-        public const int DangChayKQ = 0, ToiNoi = 1, BiTomKQ = 2, TreGio = 3, RoiKQ = 4;
+        public const int DangChayKQ = 0, ToiNoi = 1, TreGio = 3, RoiKQ = 4;
         public readonly List<NguoiChoi> phong = new List<NguoiChoi>();
         public static readonly Color[] MauBan = { new Color(1f, .36f, .22f), new Color(.25f, .62f, 1f), new Color(.32f, .86f, .38f), new Color(1f, .55f, .88f) };
         public int ToiLa => mang?.ToiLa ?? 0;
@@ -134,7 +134,7 @@ namespace XLuc
 
         void VaoVan(byte so, int hat, double luc, float han, float tu, KieuTroi troi)
         {
-            vanSo = so; hatVan = hat; vanBatDau = luc; hanVan = han; tuVan = tu; troiVan = troi; tPhat = 0; vanHet = false; moBang = false; gioXeMoi = -99;
+            vanSo = so; hatVan = hat; vanBatDau = luc; hanVan = han; tuVan = tu; troiVan = troi; vanHet = false; moBang = false; gioXeMoi = -99;
             foreach (NguoiChoi p in phong) { p.kq = DangChayKQ; p.gio = 0; p.nga = 0; }
             vanChung = true; if (mang.LaChu) mang.DangChay = true;
             Phim.Khoa = false; tieu.Clear();
@@ -147,7 +147,7 @@ namespace XLuc
             XepMinh(true);
         }
 
-        /// <summary>Người của máy này xong phần mình: tới nơi, bị tóm hay hết giờ.</summary>
+        /// <summary>Người của máy này xong phần mình: tới nơi hay hết giờ. Bị công an tóm thì chỉ bị giam rồi chạy tiếp (CongAn.cs).</summary>
         void XongChung(int kq)
         {
             if (CheDoHienTai == CheDo.Het) return;
@@ -215,7 +215,7 @@ namespace XLuc
             if (!vanChung) return;
             if (moBang && Input.GetKeyDown(KeyCode.Escape) && Time.frameCount != khungMo) ChayTiep();
             float dt = Mathf.Min(Time.deltaTime, .1f);
-            if (CheDoHienTai is CheDo.Chay or CheDo.Nga) { T = Mathf.Max(0, GioVan) + tPhat; if (T > HanGio) XongChung(TreGio); }
+            if (CheDoHienTai is CheDo.Chay or CheDo.Nga) { T = Mathf.Max(0, GioVan); if (T > HanGio) XongChung(TreGio); }
             if (mang.LaChu)
             {
                 if (GioVan > henDoiTroiChung)
@@ -289,7 +289,7 @@ namespace XLuc
                     case Thu.Xong:
                     {
                         if (r.ReadByte() != vanSo) return; int kq = r.ReadByte(); float gio = Mang.DocSo(r, 1e5f); int nga = r.ReadByte(); NguoiChoi p = Nguoi(tu);
-                        if (p == null || p.kq != DangChayKQ || kq < ToiNoi || kq > TreGio) return;
+                        if (p == null || p.kq != DangChayKQ || kq != ToiNoi && kq != TreGio) return;
                         p.kq = kq; p.gio = Mathf.Min(gio, GioVan + .5f); p.nga = nga; BaoXong(p); TinKetQua(); break;
                     }
                 }
@@ -331,7 +331,7 @@ namespace XLuc
             }
         }
 
-        void BaoXong(NguoiChoi p) => manHinh.Bao(p.ten + (p.kq == ToiNoi ? " tới nơi rồi!" : p.kq == BiTomKQ ? " bị công an tóm!" : p.kq == TreGio ? " trễ giờ rồi!" : " rời phòng"), true);
+        void BaoXong(NguoiChoi p) => manHinh.Bao(p.ten + (p.kq == ToiNoi ? " tới nơi rồi!" : p.kq == TreGio ? " trễ giờ rồi!" : " rời phòng"), true);
 
         void TiengCoi(int id) { if (vanChung && hinh.TryGetValue(id, out HinhBan h) && h.coTin) amThanh.Keu("bim", To(h.p)); }
         /// <summary>Tiếng ở chỗ đó nghe to cỡ nào, 0 tới 1.</summary>
@@ -578,7 +578,7 @@ namespace XLuc
         {
             TTNguoi m = new TTNguoi { t = GioVan, S = S, o = o, V = V };
             if (CheDoHienTai == CheDo.Het) { m.kieu = 3; m.p = viTri; return m; }
-            m.co = (byte)(coBalo ? 1 : 0);
+            m.co = (byte)((coBalo ? 1 : 0) | (BiGiam ? 64 : 0));
             m.soCa = 0;
             if (Ca == CaVu.Ruot) foreach (XeCA c in doi) if (c.cho <= 0 && m.soCa < 2) { m.pCa[m.soCa] = c.t.position; m.hCa[m.soCa] = c.huong; m.nCa[m.soCa++] = c.nghieng; }
             if (!DangBo)
@@ -594,6 +594,7 @@ namespace XLuc
         }
 
         // ---------- cho màn hình ----------
+        public bool DangGiam(int id) => id == ToiLa ? BiGiam : hinh.TryGetValue(id, out HinhBan h) && h.BiGiam;
         /// <summary>Bạn chơi đang thấy được: chỗ để tên, tên, màu, cách mình bao nhiêu mét đường.</summary>
         public IEnumerable<(NguoiChoi p, Vector3 cho, bool hien, float cach, float s)> BanBe()
         {
@@ -641,7 +642,9 @@ namespace XLuc
         {
             public readonly GameObject cha; readonly XeTa x; readonly Transform balo; readonly Transform[] ca = new Transform[2]; readonly Renderer[][] chop = new Renderer[2][];
             public TTNguoi tt = new TTNguoi(); public bool coTin; public Vector3 p; public float huong;
-            float nghieng, lai, lech, voi; Vector3 mat, pXe; float xeH, xeLat; int kieuCu;
+            float nghieng, lai, lech, voi; Vector3 mat, pXe; float xeH, xeLat; int kieuCu; bool giamCu;
+            /// <summary>Bạn này đang bị công an giam.</summary>
+            public bool BiGiam => coTin && tt.kieu != 3 && (tt.co & 64) != 0;
 
             public HinhBan(CanhThem canh, Transform cho, Color mau)
             {
@@ -665,6 +668,7 @@ namespace XLuc
                 bool thay = coTin && ai != null && ai.kq == DangChayKQ && tt.kieu != 3 && Mathf.Abs(tt.S - g.S) < 480f;
                 if (cha.activeSelf != thay) cha.SetActive(thay);
                 float dt = Time.deltaTime, k = 1 - Mathf.Exp(-dt * 12f); if (!coTin) return;
+                if (BiGiam != giamCu) { giamCu = BiGiam; if (giamCu && ai != null && ai.kq == DangChayKQ) g.manHinh.Bao($"{ai.ten} bị công an tóm!", true); }
                 Vector3 muon = tt.p + tt.v * Mathf.Clamp(g.GioVan - tt.t, 0, .4f);
                 p += tt.v * dt; p = (muon - p).sqrMagnitude > 120f ? muon : Vector3.Lerp(p, muon, k);
                 huong = Mathf.LerpAngle(huong, tt.huong, k);

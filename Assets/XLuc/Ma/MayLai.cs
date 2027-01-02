@@ -42,7 +42,7 @@ namespace XLuc
             public float ep_v = 0;                   // ép tốc độ muốn chạy, km/h
             public int so = 0;                       // chơi chung: phòng đủ mấy người thì chạy, 0 là chơi một mình
             public bool mo = false;                  // máy này mở phòng
-            public float[] chupGio = new float[0]; public float ruotLuc = 0, teLuc = 0, lechTu = 0; public int cong = 47720;      // chụp theo giờ chung; té lúc mấy giây; đứng cách vạch xuất phát mấy mét
+            public float[] chupGio = new float[0]; public float thoiLuc = 0, ruotLuc = 0, teLuc = 0, lechTu = 0; public int cong = 47720;      // chụp theo giờ chung; té lúc mấy giây; đứng cách vạch xuất phát mấy mét
             public string ten = "Máy"; public float treMang, rungMang, rotMang, tat = 0;      // giả trễ, rung, rớt gói; tat: chạy được mấy giây thì tắt ngang
             public float[] f11 = new float[0]; public float han = 0;      // giây thứ mấy thì bấm F11; han: chơi chung cho mấy giây thì trễ giờ
             public string ep = "";                   // dựng riêng từng pha trên đường trống: cat, oga, cho, bao-thu, cho-bay, xe-tai, xe-khach
@@ -74,6 +74,7 @@ namespace XLuc
             if (!File.Exists(f)) return;
             kb = JsonUtility.FromJson<KichBan>(File.ReadAllText(f));
             Directory.CreateDirectory(kb.ra);
+            AudioListener.volume = 0;      // người dùng hay ngồi chơi trong lúc thử, đừng phát tiếng
             Application.runInBackground = true; tenThu = kb.ten; Mang.ChiMayNay = kb.so > 0; Mang.Cong = kb.cong; Mang.TreThu = kb.treMang; Mang.RungThu = kb.rungMang; Mang.RotThu = kb.rotMang;
             QualitySettings.vSyncCount = 0;                               // đo sức máy, không đo tần số màn hình
             if (kb.so > 0) Application.targetFrameRate = 60; else if (Application.isBatchMode) Time.captureFramerate = 30;      // không vẽ hình thì chạy nhanh hết cỡ, mỗi khung là 1/30 giây, bên trong vẫn chia bước 1/80
@@ -151,6 +152,7 @@ namespace XLuc
                 if (!coVan) { coVan = true; soLuot++; daChup.Clear(); khungHinh.Clear(); henKet = henLui = 0; xauNhat = 0; boKhung = 10; loMep = loMepXe = -99f; dichO = o; if (kb.lechTu != 0) { DatXe(S + kb.lechTu, 2.2f); sTruoc = S; RaiTinh(); nap.CapNhat(S, true); } }
                 for (int i = 0; i < kb.chupGio.Length; i++) if (GioVan > kb.chupGio[i] && daChup.Add(1000 + i)) ChupHinh("gio" + kb.chupGio[i].ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
                 if (kb.ruotLuc > 0 && GioVan > kb.ruotLuc && daChup.Add(998)) { float xa = 1e9f; foreach (Chot c in chot) if (Mathf.Abs(c.s - S) < xa) { xa = Mathf.Abs(c.s - S); chotGoi = c; } chotGoi.s = S - 14f; toiGi = "Thử rượt."; BatDauRuot(); }
+                if (kb.thoiLuc > 0 && GioVan > kb.thoiLuc && daChup.Add(997)) Thoi(new Chot { s = S + 30f, o = d.Rong(S + 30f) + .9f }, "Thử thổi.", 2);
                 if (kb.teLuc > 0 && GioVan > kb.teLuc && daChup.Add(999)) NgaXe("Té thử!", -Toi, 12f, true);
                 if (kb.tat > 0 && GioVan > kb.tat) { GhiSo("TAT-NGANG"); System.Diagnostics.Process.GetCurrentProcess().Kill(); }
                 return false;

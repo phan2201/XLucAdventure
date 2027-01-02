@@ -283,6 +283,7 @@ namespace XLuc
                 bool ga = Phim.Giu(KeyCode.UpArrow) || Phim.Giu(KeyCode.W) || Phim.Giu(KeyCode.JoystickButton0);
                 bool thang = Phim.Giu(KeyCode.DownArrow) || Phim.Giu(KeyCode.S) || Phim.Giu(KeyCode.JoystickButton1);
                 thangTay = Phim.Giu(KeyCode.Space) || Phim.Giu(KeyCode.JoystickButton2);
+                if (Ca == CaVu.Tom) { ga = thangTay = false; thang = true; }
                 Ga = Mathf.MoveTowards(Ga, ga && !thang ? 1 : 0, Time.deltaTime * (ga ? 5f : 9f));
                 // phím cách: chạy thẳng thì phanh gấp, đang bẻ lái thì nhả bớt cho đuôi văng
                 Phanh = Mathf.MoveTowards(Phanh, thang ? 1 : thangTay ? (dangDrift ? .2f : .75f) : 0, Time.deltaTime * (thang || thangTay ? 6f : 12f));
