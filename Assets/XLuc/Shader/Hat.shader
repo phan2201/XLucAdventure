@@ -40,9 +40,9 @@ Shader "XLuc/Hat"
             }
             half4 Frag(Ra i) : SV_Target
             {
-                half a = i.c.a * smoothstep(1.0, 1.0 - _Mem, length(i.uv)) * (_Mem > 0.6 ? 0.65 + 0.35 * XLucNhieu(i.w.xz * 5.0 + i.w.y * 4.0) : 1.0);
+                half a = i.c.a * smoothstep(1.0, 1.0 - _Mem, length(i.uv)) * (_Mem > 0.6 && _DstBlend > 5.0 ? 0.65 + 0.35 * XLucNhieu(i.w.xz * 5.0 + i.w.y * 4.0) : 1.0);
                 half3 c = i.c.rgb;
-                if (_DstBlend > 5.0) c = XLucSuongMu(c, i.w); else c *= 6.0;
+                if (_DstBlend > 5.0) c = XLucSuongMu(c * lerp(1.0, 0.22, _XLucDem), i.w); else c *= 6.0;
                 return half4(c, a);
             }
             ENDHLSL

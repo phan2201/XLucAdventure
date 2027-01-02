@@ -65,6 +65,7 @@ namespace XLuc.CaiDat
                 options = BuildOptions.None
             });
             bool ok = r.summary.result == BuildResult.Succeeded;
+            if (ok && File.Exists("GHI-CONG-MODEL.md")) File.Copy("GHI-CONG-MODEL.md", thuMuc + "/GHI-CONG-MODEL.md", true);    // giấy phép CC-BY bắt phải kèm tên tác giả
             Debug.Log(ok ? "XLuc: xuất xong ở " + thuMuc : "XLuc: xuất chưa được, xem lỗi phía trên.");
             if (Application.isBatchMode) { if (!ok) EditorApplication.Exit(1); }
             else if (ok) EditorUtility.RevealInFinder(thuMuc + "/XLucAdventure.exe");
@@ -82,6 +83,7 @@ namespace XLuc.CaiDat
                 CaiDoHoa();
                 Scene sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 DungTatCa();
+                NangHinh();
                 EditorSceneManager.MarkSceneDirty(sc);
                 EditorSceneManager.SaveScene(sc, Canh);
                 EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Canh, true) };

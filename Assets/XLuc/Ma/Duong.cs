@@ -3,7 +3,7 @@ using UnityEngine;
 namespace XLuc
 {
     /// <summary>Tim đường lấy từ bản đồ thật, tỷ lệ 1:1: đổi (s = mét đã đi, o = lệch ngang) ra toạ độ.</summary>
-    public class Duong
+    public partial class Duong
     {
         [System.Serializable]
         class DuLieu { public float b0, b1, dich, cuoi, vong, dx, dz; public float[] cau2, nga, p, q; }

@@ -16,40 +16,56 @@ Gửi cho bạn thì gửi cả thư mục Ban-choi.
 PHÍM
 Lên hoặc W         ga
 Xuống hoặc S       phanh
-Trái phải, A D     lách
+Trái phải, A D     bẻ lái (tới ngã rẽ phải tự rẽ)
+Chuột              ngó quanh, X ngoái lại sau
+H                  bật tắt giữ thẳng lái trên đường thẳng (cua thì luôn phải tự bẻ)
 E hoặc Shift       lên số
 Q hoặc Ctrl        về số
 T                  đổi số tay và số tự động
-Phím cách          nhảy ổ gà
-C                  đổi góc nhìn sau lưng / từ yên xe
+Phím cách          phanh gấp; vừa bẻ lái vừa giữ thì drift, drift đủ lâu rồi thả ra được vọt thêm,
+                   lúc drift có bảng điểm với góc trượt, giữ X ngoái lại thấy khói lốp
+Chuột trái         bóp còi: xe trước mặt tấp qua cho đi, có xe lì không né; chó ngồi lề nghe cũng sợ
+Lúc té             giữ E để nhặt ba lô, dựng xe, leo lên; F dắt xe vô lề, Shift chạy bộ
+C                  đổi bộ màu phim
+G                  bật tắt gương nước (máy yếu thì tắt, nhanh hơn nhiều)
 Esc                tạm dừng (có chạy lại, về màn đầu, thoát)
 F3                 hiện số khung hình mỗi giây
 F11                toàn màn hình / cửa sổ
 
-Tay cầm: A ga, B phanh, X nhảy, RB lên số, LB về số, cần trái để lách.
+Bấm W mà xe không chạy là do bộ gõ tiếng Việt (EVKey, UniKey) nuốt phím. Chuyển sang gõ tiếng Anh hoặc dùng mũi tên.
+
+Tay cầm: A ga, B phanh, X phanh gấp và drift, Y còi, RB lên số, LB về số, cần trái để lách.
 
 TUYẾN ĐƯỜNG
 Từ nhà qua cầu Trường Hà, Phú Đa, cầu Phú Thứ, ra quốc lộ 1, An Dương Vương, Hùng Vương,
 cầu An Cựu, vòng xoay rồi tới đầu cầu Trường Tiền. 25,7 km, đúng tỷ lệ 1:1, chạy chừng 15 đến 25 phút.
 Đường và chỗ đứng của nhà lấy từ bản đồ thật. Số tầng, màu sơn, bảng hiệu và vài trụ đèn là đoán thêm.
 Vào thành phố thì xe rất đông. Đèn đỏ có xe cắt ngang, vượt là dễ bị tông.
-Hết sức thì té, rồi đứng dậy chạy tiếp ngay gần đó, tốc độ về 0. Đồng hồ vẫn chạy.
+Mép đường giữ xe lại: lỡ cua thì xe quẹt mép rồi khựng, phải tự bẻ lái mới đi tiếp, chứ không văng ra ngoài.
+Đụng là té, xe với ba lô văng ra. Tự đi bộ nhặt ba lô, dựng xe, dắt vô lề rồi chạy tiếp. Đồng hồ vẫn chạy.
+Đang nhặt mà bị xe đụng thì bay tiếp. Thua khi trễ giờ hoặc bị công an tóm.
+
+CÔNG AN
+Để ý biển hạn tốc. Chạy quá tốc độ hay vượt đèn đỏ là bị thổi: tấp vô lề dừng lại thì mất 1 đến 3 phút.
+Bỏ chạy thì bị rượt, bị tóm là thua luôn. Chạy xa hoặc đủ lâu thì họ thôi.
 
 ĐỘ KHÓ VÀ THỜI TIẾT
-Bấm ngay ở màn đầu để đổi. Dễ: 5 vạch sức, thoáng đường, dư giờ. Thường: 3 vạch.
-Khó: 3 vạch, đông xe hơn, chó lanh hơn, nhiều báo thủ hơn, ít giờ hơn.
-Trời: nắng sớm, sương mù, mưa, hoặc ngẫu nhiên (dọc đường trời còn đổi vài lần).
+Bấm ngay ở màn đầu để đổi. Dễ: thoáng đường, dư giờ.
+Khó: đông xe hơn, chó lanh hơn, nhiều báo thủ hơn, ít giờ hơn.
+Trời: nắng sớm, sương mù, mưa, ban đêm, hoặc ngẫu nhiên (dọc đường trời còn đổi vài lần, ngẫu nhiên thì không ra ban đêm).
+Ban đêm: đèn đường, đèn lồng, cổng neon, nhà sáng đèn, đường ướt soi bóng. Đường hơi trơn nên dễ drift hơn ban ngày.
 Trời mưa đường trơn, phanh dài hơn nên được nới thêm chút giờ. Kỷ lục lưu riêng từng mức.
 
 TRÊN ĐƯỜNG CÓ GÌ
-Ổ gà           lách hoặc nhảy. Có chỗ bà con cắm cành cây buộc vải đỏ báo trước.
+Ổ gà           lách, hoặc rà phanh dưới 22 km/h bò qua thì chỉ xóc. Có chỗ bà con cắm cành cây buộc vải đỏ báo trước.
 Bãi cát        giảm ga trước khi vào. Trên 58 km/h mà bẻ lái hay bóp phanh trong cát là trượt.
-Chó            canh lúc mình tới gần mới lao ra, có con khựng lại giữa đường.
+Chó            canh lúc mình tới gần mới lao ra, có con khựng lại giữa đường, có con đang chạy thì quay đầu chạy vô lại.
 Chó bay        ô tô ngược chiều tông chó văng về phía mình.
 Báo thủ        đi cả bầy ở phía đối diện, lạng lách, bốc đầu, lấn qua vạch.
 Xe ngược chiều gần một nửa chạy ôm sát vạch tim đường.
+Người đi bộ    đi trên vỉa hè, đèn đỏ thì băng qua đường. Thấy xe lao tới biết nhảy né.
 Xe khách       có chiếc tạt lề đón khách. Xe tải: có chiếc rơi thùng xốp.
-Lách sát rạt xe khác thì được bớt 3 giây trên đồng hồ. Chạm nhẹ đuôi xe trước chỉ bị cản lại, tông mạnh mới mất sức.
+Lách sát rạt xe khác thì được bớt 3 giây trên đồng hồ. Chạm nhẹ đuôi xe trước chỉ bị cản lại, tông mạnh là té.
 
 MẸO HỘP SỐ
 Kim tua vào vạch vàng (7 đến 8,5 nghìn vòng) thì lên số là ngọt nhất, được thêm chút tốc độ.
@@ -67,5 +83,6 @@ Cảnh trống hoặc thiếu đồ: menu XLuc > Dựng lại cảnh từ dữ l
 NGUỒN
 Bản đồ: (c) OpenStreetMap, Overture Maps Foundation. Ảnh vệ tinh: Copernicus Sentinel 2026.
 Phông chữ Barlow: giấy phép OFL (Assets/XLuc/Phong/OFL.txt).
-Người, xe máy, con chó dựng khối bằng TripoSG (giấy phép MIT) từ ảnh vẽ bằng Z-Image-Turbo. Ô tô, xe khách, xe tải dựng tay.
+Người, xe máy, con chó dựng khối bằng TripoSG (giấy phép MIT) từ ảnh vẽ bằng Z-Image-Turbo. Người đi bộ dựng bằng mã.
+Ô tô, xe buýt, xe tải, quán, cây: model của nhiều tác giả, xem GHI-CONG-MODEL.md.
 Chỉ chơi nội bộ.

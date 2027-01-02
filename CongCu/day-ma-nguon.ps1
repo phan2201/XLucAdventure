@@ -1,11 +1,11 @@
-﻿# Đưa mã nguồn lên GitHub qua API, không cần cài Git. Chỉ gửi những tệp đã đổi.
+# Đưa mã nguồn lên GitHub qua API, không cần cài Git. Chỉ gửi những tệp đã đổi.
 # Dùng: & .\CongCu\day-ma-nguon.ps1 -LoiNhan "Sửa gì thì ghi ở đây"      (thêm -ChiXem để xem danh sách, không gửi)
 param([string]$LoiNhan='Cập nhật',[switch]$ChiXem,[string]$Gh='E:\XLUC\gh-cli\bin\gh.exe')
 $ErrorActionPreference='Stop'; $u=New-Object Text.UTF8Encoding($false); [Console]::OutputEncoding=$u; $p=Split-Path $PSScriptRoot
 $kho=[regex]::Match([IO.File]::ReadAllText("$p\Assets\XLuc\Ma\CapNhatGame.cs"),'const string Kho = "([\w.-]+/[\w.-]+)"').Groups[1].Value
 # danh sách gửi: khớp với .gitignore
-$bo='^Assets/XLuc/SinhRa(/|\.meta$)|^Assets/XLuc/XLucAdventure\.unity(\.meta)?$|^Assets/StreamingAssets(/|\.meta$)'
-$ds=@('.gitignore','README.md','DOC-TRUOC.txt' | ForEach-Object { Get-Item -Force "$p\$_" })+@('Assets','Packages','ProjectSettings','CongCu' | ForEach-Object { Get-ChildItem "$p\$_" -Recurse -File })
+$bo='^Assets/XLuc/SinhRa(/|\.meta$)|^Assets/XLuc/XLucAdventure\.unity(\.meta)?$|^Assets/StreamingAssets/khuc(/|\.meta$)'
+$ds=@('.gitignore','README.md','DOC-TRUOC.txt','GHI-CONG-MODEL.md' | ForEach-Object { Get-Item -Force "$p\$_" })+@('Assets','Packages','ProjectSettings','CongCu' | ForEach-Object { Get-ChildItem "$p\$_" -Recurse -File })
 $tep=foreach($f in $ds){ $r=$f.FullName.Substring($p.Length+1).Replace('\','/'); if($r -notmatch $bo){ [pscustomobject]@{r=$r;f=$f.FullName;n=$f.Length} } }
 "$(@($tep).Count) tệp, $([math]::Round(($tep | Measure-Object n -Sum).Sum/1MB,1)) MB"
 if($ChiXem){ $tep | Sort-Object n -Descending | Select-Object -First 6 | ForEach-Object { "  $([math]::Round($_.n/1MB,1)) MB $($_.r)" }; return }

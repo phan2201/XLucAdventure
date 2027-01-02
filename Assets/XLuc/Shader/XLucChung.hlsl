@@ -7,6 +7,7 @@ SAMPLER(sampler_XLucTroi);
 float4 _XLucHuongTroi;   // hướng nhìn tới mặt trời
 float4 _XLucTroiTiet;    // x: mặt đường ướt, y: sương dày, z: mây xám, w: mưa đang rơi (tất cả 0..1)
 float _XLucChop;         // chớp loé
+float _XLucDem;          // 1 là ban đêm
 
 #define XLUC_CHAN_TROI 0.2165   // dòng chân trời trong ảnh trời
 #define XLUC_GOC_NANG  -0.2     // góc đặt tâm ảnh trời
@@ -26,21 +27,28 @@ float3 XLucMauSuong(float3 n)
     float s = saturate(dot(n, XLucHuongTroi())), sg = _XLucTroiTiet.y, may = _XLucTroiTiet.z;
     float3 f = lerp(XLUC_SUONG, XLUC_SUONG_NANG, pow(s, 6.0) * 0.7);
     f = lerp(f, lerp(float3(0.66, 0.53, 0.47), float3(0.98, 0.70, 0.48), pow(s, 4.0)), sg);
-    return lerp(f, float3(0.225, 0.250, 0.285), may) + _XLucChop * 0.45;
+    f = lerp(f, float3(0.225, 0.250, 0.285), may);
+    return lerp(f, float3(0.085, 0.056, 0.082), _XLucDem) + _XLucChop * 0.45;
 }
 
 float3 XLucTroi(float3 d, float them)
 {
     float a = atan2(d.x, d.z) - XLUC_GOC_NANG;
-    float u = 0.5 + a / 2.3;
+    a -= 6.2831853 * floor(a / 6.2831853 + 0.5);
+    // ảnh trời lặp soi gương không khớp trọn một vòng: gần sau lưng mặt trời thì hoà hai mép cho khỏi hở đường nối
+    float2 u = 0.5 + float2(a, a - 6.2831853 * sign(a)) / 2.3;
     u = u - 2.0 * floor(u * 0.5);
     u = 1.0 - abs(u - 1.0);
+    float noi = 0.5 * smoothstep(2.3, 3.1415927, abs(a));
     float e = asin(clamp(d.y, -1.0, 1.0));
     float v = min(XLUC_CHAN_TROI + them + max(e, -0.02) / 1.02, 0.985);
-    float3 c = SAMPLE_TEXTURE2D_LOD(_XLucTroi, sampler_XLucTroi, float2(u, v), 0).rgb;
+    float3 c = SAMPLE_TEXTURE2D_LOD(_XLucTroi, sampler_XLucTroi, float2(u.x, v), 0).rgb;
+    if (noi > 0.0) c = lerp(c, SAMPLE_TEXTURE2D_LOD(_XLucTroi, sampler_XLucTroi, float2(u.y, v), 0).rgb, noi);
     c = lerp(c, float3(0.107, 0.188, 0.393), smoothstep(0.75, 1.4, e) * 0.6);
     float sang = dot(c, float3(0.3, 0.5, 0.2));
     c = lerp(c, lerp(0.15, 0.36, saturate(sang * 0.9)) * float3(0.91, 0.98, 1.10) + _XLucChop * 0.8, _XLucTroiTiet.z);
+    // đêm: mây ửng tím nâu vì đèn phố hắt lên
+    c = lerp(c, lerp(float3(0.150, 0.092, 0.118), float3(0.030, 0.024, 0.050), smoothstep(-0.05, 0.75, e)) * (0.45 + 1.1 * saturate(sang)), _XLucDem);
     return lerp(c, XLucMauSuong(d), max(_XLucTroiTiet.y * exp(-max(e, 0.0) * 4.5), _XLucTroiTiet.z * 0.8 * exp(-max(e, 0.0) * 14.0)));
 }
 

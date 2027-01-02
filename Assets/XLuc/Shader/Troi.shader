@@ -32,7 +32,7 @@ Shader "XLuc/Troi"
             {
                 float3 n = normalize(i.d);
                 float3 c = XLucTroi(n, 0.0);
-                float s = saturate(dot(n, XLucHuongTroi())), ro = (1.0 - _XLucTroiTiet.z) * (1.0 - 0.75 * _XLucTroiTiet.y);
+                float s = saturate(dot(n, XLucHuongTroi())), ro = (1.0 - _XLucDem) * (1.0 - _XLucTroiTiet.z) * (1.0 - 0.75 * _XLucTroiTiet.y);
                 c += float3(1.0, 0.62, 0.3) * pow(s, 1400.0) * 9.0 * ro;      // đĩa mặt trời, đủ sáng để loá
                 c += float3(1.0, 0.60, 0.3) * pow(s, 240.0) * 1.2 * ro;
                 c += float3(1.0, 0.55, 0.28) * pow(s, 14.0) * 0.18 * ro;

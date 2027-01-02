@@ -3,6 +3,8 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "XLucChung.hlsl"
+#include "XLucPBR.hlsl"
+#include "XLucDem.hlsl"
 
 TEXTURE2D(_BaseMap);
 SAMPLER(sampler_BaseMap);
@@ -17,6 +19,10 @@ CBUFFER_START(UnityPerMaterial)
     half _Kim;
     half _Gio;
     half _Sang;
+    half _Gach;
+    half _Gi;
+    half _Xuoc;
+    half _CuaSo;
 CBUFFER_END
 
 struct Vao
@@ -167,6 +173,9 @@ half4 FragChinh(Ra i, bool mat : SV_IsFrontFace) : SV_Target
     half o = XLucNhieu(float2(P.x + P.z, P.y * 0.35) * 1.7) * 0.6 + XLucNhieu(float2(P.x - P.z, P.y) * 6.0) * 0.4;
     mau *= lerp(1.0, 0.8 + 0.34 * o, _Sang > 0.01 ? 0.0 : 0.6);
     che = lerp(1.0, saturate(0.55 + P.y * 0.8), 0.5 * saturate(N.y < 0.5 ? 1.0 : 0.0));   // chân tường tối dần
+    if (_Gach > 0.01) XLucGach(P, xa, _Gach, mau, N, nham);
+    if (_Gi > 0.01) XLucGi(P, _Gi, mau, nham, kim);
+    if (_Xuoc > 0.01) XLucXuoc(TransformWorldToObject(P), _Xuoc, mau, nham);
     half dinh = _XLucTroiTiet.x * (0.35 + 0.65 * saturate(N.y));      // dính mưa: sẫm và bóng hơn
     mau *= 1.0 - 0.28 * dinh;
     nham *= 1.0 - 0.45 * dinh;
@@ -200,7 +209,18 @@ half4 FragChinh(Ra i, bool mat : SV_IsFrontFace) : SV_Target
     half xuyen = pow(saturate(dot(-V, L.direction)), 3.0) * 0.50 + 0.12;
     c += mau * half3(0.85, 1.0, 0.42) * nang * xuyen;
 #endif
+    c += XLucChieuDem(brdf, N, P, V);
     c += mau * _Sang;
+#if !defined(_NHUA) && !defined(_DAT) && !defined(_LA) && !defined(_CO)
+    if (_CuaSo * _XLucDem > 0.01)
+    {
+        // ô kính xanh trong ảnh cao tầng: mỗi căn có nhà thức nhà ngủ, màu đèn khác nhau
+        float2 oKinh = floor(i.uv * 4.0);
+        float bam = XLucBam(oKinh * 1.37 + floor(i.mau.rg * 12.0 + 0.5) * 2.6 + 3.0);
+        half kinh = smoothstep(0.30, 0.45, (nen.b - nen.r) / (nen.b + 0.01)) * step(0.45, bam);
+        c += lerp(half3(1.0, 0.56, 0.22), half3(0.75, 0.88, 1.0), step(0.86, bam)) * (kinh * (0.5 + 1.1 * frac(bam * 7.3)) * _CuaSo * _XLucDem);
+    }
+#endif
     c = XLucSuongMu(c, P);
 #if defined(_SURFACE_TYPE_TRANSPARENT)
     return half4(c, saturate(nen.a * i.mau.a * _BaseColor.a));

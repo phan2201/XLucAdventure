@@ -23,6 +23,7 @@ Unity 6000.3 (URP 17.3). Mở dự án lần đầu, game tự dựng cảnh t�
 - Bản đồ: © OpenStreetMap contributors (ODbL), Overture Maps Foundation.
 - Ảnh vệ tinh: Copernicus Sentinel 2026.
 - Phông chữ Barlow: giấy phép OFL, xem `Assets/XLuc/Phong/OFL.txt`.
-- Người, xe máy, con chó dựng khối bằng TripoSG (MIT) từ ảnh vẽ bằng Z-Image-Turbo.
+- Xe và người của người chơi, ô tô, xe tải, xe buýt, quán vỉa hè, đồ lề đường và vài loại cây: model của nhiều tác giả trên Sketchfab, Poly Haven, Microsoft Rocketbox, tên và giấy phép từng cái ở `GHI-CONG-MODEL.md`.
+- Người, xe máy khác trên đường và con chó dựng khối bằng TripoSG (MIT) từ ảnh vẽ bằng Z-Image-Turbo.
 
 Số tầng nhà, màu sơn, bảng hiệu và một số trụ đèn là đoán thêm, không phải dữ liệu thật.

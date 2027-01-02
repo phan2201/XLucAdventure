@@ -47,6 +47,9 @@ namespace XLuc
             switch (k)
             {
                 case "tong": Them(140, .35f, .3f, 1, 0, 40); Them(70, .4f, .3f, 0, 0, 30); break;
+                case "coica": for (int i = 0; i < 2; i++) { Them(2350, .3f, .1f, 1, i * .42f, 2520); Them(2480, .3f, .08f, 1, i * .42f, 2380); } break;      // còi công an thổi
+                case "huco": Them(640, .75f, .07f, 1, 0, 1240); Them(1240, .75f, .07f, 1, .78f, 640); break;                                             // hú còi rượt theo
+                case "buoc": Them(85, .07f, .12f, 1, 0, 45); break;
                 case "ca": n = new[] { 660f, 880f, 1175f }; for (int i = 0; i < 3; i++) Them(n[i], .25f, .12f, 2, i * .07f); break;
                 case "vut": Them(420, .22f, .08f, 1, 0, 170); break;
                 case "so": Them(95, .09f, .26f, 1, 0, 50); Them(1900, .03f, .05f, 1, .015f, 900); break;
@@ -57,7 +60,9 @@ namespace XLuc
                 case "sam": Them(150, 3.2f, .75f, 3, 0, 45); Them(70, 2.6f, .35f, 3, .25f, 30); break;
                 case "dem": Them(440, .16f, .12f, 2); break;
                 case "xuatphat": Them(880, .45f, .14f, 2); break;
-                case "nhay": Them(220, .2f, .08f, 2, 0, 440); break;
+                case "bim": Them(415, .5f, .12f, 1); Them(523, .5f, .10f, 1); break;                        // còi xe mình
+                case "rit": Them(3000, .17f, .17f, 3, 0, 2300); Them(1250, .15f, .035f, 2, 0, 1050); break;  // bánh rít lúc drift
+                case "quet": Them(800, .22f, .24f, 3, 0, 260); Them(90, .12f, .14f, 1, 0, 50); break;        // quẹt mép đường
                 case "thang": n = new[] { 523f, 659f, 784f, 1046f }; for (int i = 0; i < 4; i++) Them(n[i], .4f, .14f, 2, i * .12f); break;
                 case "thua": n = new[] { 392f, 330f, 262f }; for (int i = 0; i < 3; i++) Them(n[i], .5f, .14f, 2, i * .2f); break;
             }

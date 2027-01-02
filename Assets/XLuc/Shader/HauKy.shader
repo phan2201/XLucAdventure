@@ -19,6 +19,10 @@ Shader "Hidden/XLuc/HauKy"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             float4 _XLucMatTroi;   // xy: chỗ mặt trời trên màn, z: độ mạnh, w: tỉ lệ khung
             float _XLucToc;
+            float4x4 _XLucVPCu;    // máy quay của khung trước
+            float _XLucNhoe;       // độ nhoè chuyển động: cửa trập / thời gian một khung
+
+            float SauMat(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
 
             half4 Frag(Varyings i) : SV_Target
             {
@@ -30,11 +34,35 @@ Shader "Hidden/XLuc/HauKy"
                 float2 tam = float2(0.5, 0.54), v = uv - tam;
                 float r = length(v * float2(_XLucMatTroi.w > 0 ? _XLucMatTroi.w : 1.78, 1.0));
                 float xe = 1.0 - smoothstep(0.10, 0.24, abs(uv.x - 0.5)) * 1.0;
-                float m = smoothstep(0.34, 1.0, r) * _XLucToc * 0.042 * (1.0 - xe * step(uv.y, 0.6));
+                float m = smoothstep(0.34, 1.0, r) * _XLucToc * 0.022 * (1.0 - xe * step(uv.y, 0.6));
                 float3 c = 0;
                 [unroll] for (int k = 0; k < 8; k++)
                     c += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv - v * m * ((k + nhieu) / 8.0), 0).rgb;
                 c /= 8.0;
+
+                // nhoè chuyển động thật: mỗi điểm trên màn khung trước nằm đâu thì kéo vệt về đó; tay lái ở sát mắt thì giữ nét
+                if (_XLucNhoe > 0.001)
+                {
+                    float z = SampleSceneDepth(uv);
+                    if (LinearEyeDepth(z, _ZBufferParams) > 1.7)
+                    {
+                        float3 P = ComputeWorldSpacePosition(uv, z, UNITY_MATRIX_I_VP);
+                        float4 k0 = mul(_XLucVPCu, float4(P, 1.0));
+                        float2 di = k0.w > 0.1 ? (uv - (k0.xy / k0.w * 0.5 + 0.5)) * _XLucNhoe : 0;
+                        float dai = length(di); di *= min(1.0, 0.045 / max(dai, 1e-5));
+                        if (dai > 0.0008)
+                        {
+                            float3 t = c; float w = 1.0;
+                            [unroll] for (int n = 0; n < 10; n++)
+                            {
+                                float2 q = saturate(uv + di * ((n + nhieu) / 10.0 - 0.5));
+                                float h = step(1.7, SauMat(q));
+                                t += SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, q, 0).rgb * h; w += h;
+                            }
+                            c = t / w;
+                        }
+                    }
+                }
 
                 // tia nắng: đếm phần trời lộ ra dọc đường nối tới mặt trời
                 if (_XLucMatTroi.z > 0.001)

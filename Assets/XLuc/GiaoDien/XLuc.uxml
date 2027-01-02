@@ -45,7 +45,7 @@
       </ui:VisualElement>
       <ui:Button name="nutCapNhat" text="Có bản mới" class="nut phu to an" />
       <ui:Label name="kyLuc" text="Chưa có kỷ lục" />
-      <ui:Label text="Phím mũi tên hoặc WASD: lên là ga, xuống là phanh, trái phải để lách. E hoặc Shift lên số, Q hoặc Ctrl về số, T đổi số tay và tự động. Phím cách nhảy ổ gà, C đổi góc nhìn, Esc dừng, F3 xem số khung hình. Gặp cát thì giảm ga, đừng bẻ lái gấp. Té thì dựng xe chạy tiếp, đồng hồ vẫn chạy." class="nho" />
+      <ui:Label text="WASD hoặc mũi tên: ga, phanh, bẻ lái (đang bật gõ tiếng Việt thì tắt đi hoặc dùng mũi tên). Tới ngã rẽ phải tự rẽ. Q E sang số, T đổi số tay và tự động, H bật tắt giữ thẳng lái, phím cách phanh gấp, vừa bẻ lái vừa giữ thì drift, chuột trái bóp còi cho xe khác né, X ngoái lại sau. Té xe thì đi bộ: giữ E nhặt ba lô, dựng xe, leo lên; F dắt xe vô lề. C đổi màu phim, G gương nước, Esc dừng, F3 xem số khung hình. Chạy quá tốc độ hay vượt đèn đỏ là công an thổi, bỏ chạy mà bị tóm là thua." class="nho" />
       <ui:Label name="phienBan" text="" class="nguon" />
       <ui:Label text="Bản đồ © OpenStreetMap, Overture Maps Foundation. Ảnh vệ tinh: Copernicus Sentinel 2026." class="nguon" />
     </ui:VisualElement>

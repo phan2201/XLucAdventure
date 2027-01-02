@@ -10,6 +10,10 @@ Shader "XLuc/Canh"
         _Kim("Kim loại", Range(0, 1)) = 0
         _Gio("Lay theo gió", Float) = 0
         _Sang("Tự sáng", Range(0, 2)) = 0
+        _Gach("Gạch lộ sau lớp vữa", Range(0, 1)) = 0
+        _Gi("Gỉ sét", Range(0, 1)) = 0
+        _Xuoc("Xước và bùn", Range(0, 1)) = 0
+        _CuaSo("Đêm có nhà sáng đèn", Range(0, 1)) = 0
         [Toggle(_ALPHATEST_ON)] _Cat("Cắt theo alpha", Float) = 0
         [KeywordEnum(Thuong, Nhua, Dat, La, Co)] _Loai("Loại bề mặt", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2

@@ -8,14 +8,22 @@ namespace XLuc
     public class HieuUng : MonoBehaviour
     {
         public Material hatSang, hatMo;      // cộng sáng cho tia lửa, trong suốt cho bụi và nước
-        ParticleSystem lua, bui, vun;
-        readonly float[] du = new float[2];
+        ParticleSystem lua, bui, vun, khoi;
+        readonly float[] du = new float[3];
 
         void Awake()
         {
             lua = Tao("TiaLua", hatSang, 400, 1.1f, true, false);
             bui = Tao("Bui", hatMo, 700, -.02f, false, true);
             vun = Tao("Vun", hatMo, 500, .9f, false, false);
+            khoi = Tao("Khoi", new Material(Resources.Load<Shader>("Khoi")), 420, -.012f, false, true);
+            ParticleSystemRenderer r = khoi.GetComponent<ParticleSystemRenderer>();
+            r.sortMode = ParticleSystemSortMode.Distance; r.maxParticleSize = 3f;
+            r.SetActiveVertexStreams(new System.Collections.Generic.List<ParticleSystemVertexStream> { ParticleSystemVertexStream.Position, ParticleSystemVertexStream.Color, ParticleSystemVertexStream.UV, ParticleSystemVertexStream.StableRandomX, ParticleSystemVertexStream.AgePercent });
+            ParticleSystem.SizeOverLifetimeModule z = khoi.sizeOverLifetime;
+            z.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .16f, 0, 2.6f), new Keyframe(.35f, .68f), new Keyframe(1, 1, .3f, 0)));
+            ParticleSystem.LimitVelocityOverLifetimeModule l = khoi.limitVelocityOverLifetime;
+            l.enabled = true; l.dampen = .06f; l.limit = .6f;
         }
 
         ParticleSystem Tao(string ten, Material m, int nhieu, float nang, bool keo, bool no)
@@ -68,6 +76,19 @@ namespace XLuc
             for (int i = 0; i < n; i++)
                 if (vunNho) Ban(vun, cho, v * .8f + Vector3.up * 2.5f, 3f, 1f, .09f, mau);
                 else Ban(bui, cho, v * .5f + Vector3.up * .5f, 1f, .9f, .95f, mau);
+        }
+
+        /// <summary>Khói lốp cuộn lại rồi nở to dần. dam 0..1: trượt càng gắt khói càng đặc.</summary>
+        public void Khoi(Vector3 cho, Vector3 v, int n, float dam)
+        {
+            for (int i = 0; i < n; i++)
+                khoi.Emit(new ParticleSystem.EmitParams
+                {
+                    position = cho + new Vector3(Random.Range(-.2f, .2f), Random.Range(.05f, .25f), Random.Range(-.2f, .2f)),
+                    velocity = v * Random.Range(.5f, 1.1f) + Random.insideUnitSphere * 1.1f + Vector3.up * Random.Range(.3f, 1.1f),
+                    startLifetime = Random.Range(1.3f, 2.5f), startSize = Random.Range(1.7f, 3.3f) * Mathf.Lerp(.7f, 1.1f, dam),
+                    startColor = new Color(.93f, .92f, .92f, Mathf.Lerp(.22f, .55f, dam))
+                }, 1);
         }
 
         public void Nuoc(Vector3 cho, Vector3 v, int n)

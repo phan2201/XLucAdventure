@@ -5,7 +5,7 @@ namespace XLuc
 {
     /// <summary>Đồng hồ, thanh đường, màn mở đầu, tạm dừng và kết quả.</summary>
     [RequireComponent(typeof(UIDocument))]
-    public class ManHinh : MonoBehaviour
+    public partial class ManHinh : MonoBehaviour
     {
         public TroChoi troChoi;
         VisualElement hud, moDau, tamDung, ketQua, cham, vach;
@@ -93,7 +93,6 @@ namespace XLuc
             Hien(tamDung, c == CheDo.Dung);
             Hien(ketQua, c == CheDo.Het);
             Hien(hud, c == CheDo.Chay);
-            UnityEngine.Cursor.visible = c != CheDo.Chay;
             if (c != CheDo.Chay) { bao.RemoveFromClassList("hien"); baoDen = 0; }
             for (int i = 0; i < suc.Length; i++) Hien(suc[i], i < troChoi.SucToiDa);
         }
@@ -140,7 +139,7 @@ namespace XLuc
             DemKhung();
             if (chopCon > 0 || chop.resolvedStyle.opacity > 0) { chopCon = Mathf.Max(0, chopCon - Time.deltaTime * 2.4f); chop.style.opacity = chopCon * .55f; }
             if (baoDen > 0 && Time.time > baoDen) { bao.RemoveFromClassList("hien"); baoDen = 0; }
-            if (t.CheDoHienTai != CheDo.Chay) return;
+            if (t.CheDoHienTai != CheDo.Chay && t.CheDoHienTai != CheDo.Nga) return;      // đi bộ thì đồng hồ vẫn chạy
             gio.text = dongHo;
             gio.EnableInClassList("gap", gap);
             // kim quay từ -130 độ (0 vòng) tới +130 độ (10 nghìn vòng)

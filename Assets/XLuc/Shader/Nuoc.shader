@@ -63,7 +63,7 @@ Shader "XLuc/Nuoc"
                 float3 mau = lerp(float3(0.045, 0.040, 0.026), float3(0.012, 0.017, 0.014), saturate(sau * 0.5));
                 float3 col = lerp(mau, s, saturate(f + 0.10));
                 float g = pow(saturate(dot(r, XLucHuongTroi())), 420.0);
-                col += float3(1.0, 0.60, 0.30) * g * 7.0 * (1.0 - _XLucTroiTiet.z);
+                col += float3(1.0, 0.60, 0.30) * g * 7.0 * (1.0 - _XLucTroiTiet.z) * (1.0 - _XLucDem);
                 float bot = smoothstep(0.28, 0.0, sau) * smoothstep(0.35, 0.75, XLucNhieu(i.w.xz * 2.1 + _Time.y * 0.3));
                 col = lerp(col, float3(0.62, 0.50, 0.44), bot * 0.55);
                 col = XLucSuongMu(col, i.w);

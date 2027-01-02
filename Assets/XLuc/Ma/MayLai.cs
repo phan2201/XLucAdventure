@@ -8,6 +8,7 @@ namespace XLuc
 {
     /// <summary>
     /// Máy lái thử: tự chạy nhiều lượt, chụp hình, đo khung hình. Chỉ có trong Editor và bản xuất thử, bản chơi thật không có.
+    /// Nó bấm phím giả qua Phim.cs nên đi đúng đường của người chơi: tự bẻ lái, chờ đèn, té thì đi bộ nhặt đồ rồi leo lên chạy tiếp.
     /// Kịch bản để ở Temp/xluc-thu.json (Editor) hoặc tham số -xlucthu đường-dẫn.
     /// </summary>
     public partial class TroChoi
@@ -15,32 +16,50 @@ namespace XLuc
         [Serializable]
         class KichBan
         {
-            public int muc = 1, troi = 1, luot = 1, gocLai = 0, hat = 0, duLuot = 1;
+            public int muc = 1, troi = 1, luot = 1, hat = 0;
             public float tre = .22f, nhanh = 1f, toi = 99999f, tu = 0f;
-            public bool batTu = false, tatSauKhiXong = true;
+            public bool batTu = false;               // không té vì xe cộ, ổ gà
+            public bool boChay = false;              // công an thổi mà chạy luôn
+            public bool dat = false;                 // té xong thì dắt xe vô lề rồi mới leo lên
+            public float lo = -3f;                   // chạy lố giới hạn bao nhiêu km/h, âm là chạy dưới
+            public int guong = -1, mau = -1;         // gương nước 0/1, bộ màu 0..4, -1 là để nguyên
+            public int tia = -1;                     // tia nắng khối 0/1
+            public int pbr = -1;                     // 0: tắt gạch, gỉ, xước để so trước sau
+            public float nhin = 0;                   // ngó ngang bao nhiêu độ
+            public float nhinD = 0;                  // nhìn xuống bao nhiêu độ
             public string ra = "Temp/thu";
             public float[] chup = new float[0];      // mét nào thì chụp
-            public string[] viec = new string[0];    // việc gì thì chụp: bao-thu, cho-bay, cat, tong...
+            public string[] viec = new string[0];    // việc gì thì chụp: te, len-xe, thoi, kiem-tra, ruot, bao-thu, cat...
             public float treChup = .7f, nhipLoat = .16f;
             public int loat = 1;                     // mỗi việc chụp liền mấy tấm
             public float thua = 0, cho = 0, trai = .3f, dungO = 0;          // thử thông số khác với bảng mức, 0 là giữ nguyên
+            public bool phim = false;                // bẻ lái kiểu bấm phím: chỉ có trái hết, phải hết hoặc buông
+            public bool thaLai = false;              // buông tay lái, bung ga, coi mép đường có giữ được xe không
+            public bool coi = false;                 // gặp xe chắn thì bóp còi
+            public bool drift = false;               // vô cua gắt thì giữ phím cách
+            public float sat = 99f;                  // bám chết một chỗ ngang này, khỏi né ai: thử trò chạy sát làn ngược chiều
+            public bool lanCu = false;               // xe cộ kiểu cũ, để so độ khó
+            public float ep_v = 0;                   // ép tốc độ muốn chạy, km/h
             public string ep = "";                   // dựng riêng từng pha trên đường trống: cat, oga, cho, bao-thu, cho-bay, xe-tai, xe-khach
         }
 
         static KichBan kb;
         bool DangThu => kb != null;
-        float laiCu, henNghi, dichO = 2.2f, henChup = -1, giay, henBatDau = 1.5f;
-        bool gaCu, phanhCu, nhayCu;
+        bool LanCu => kb != null && kb.lanCu;
+        float henNghi, dichO = 2.2f, henChup = -1, giay, henBatDau = 1.5f, laiMay, docMay, henKet, henLui, henBoKet, datBo;
+        bool phanhCu, catTruoc;
         string tenChup;
-        int soLuot, soHinh, conLoat;
-        float xauNhat, xauO;
+        int soLuot, soHinh, conLoat, boKhung;
+        float xauNhat, xauO, loMep, loMepXe, loMepO;
         readonly List<float> khungHinh = new List<float>();
         readonly HashSet<int> daChup = new HashSet<int>();
+        readonly HashSet<KeyCode> giuPhim = new HashSet<KeyCode>(), bamPhim = new HashSet<KeyCode>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void DocKichBan()
         {
             kb = null;
+            Phim.MayLai = null; Phim.MayGiu = Phim.MayBam = null;
             string f = "Temp/xluc-thu.json";
             string[] a = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(a, "-xlucthu");
@@ -49,7 +68,8 @@ namespace XLuc
             kb = JsonUtility.FromJson<KichBan>(File.ReadAllText(f));
             Directory.CreateDirectory(kb.ra);
             Application.runInBackground = true;
-            if (Application.isBatchMode) Time.captureFramerate = 60;      // không vẽ hình thì chạy nhanh hết cỡ, mỗi khung vẫn là 1/60 giây
+            QualitySettings.vSyncCount = 0;                               // đo sức máy, không đo tần số màn hình
+            if (Application.isBatchMode) Time.captureFramerate = 30;      // không vẽ hình thì chạy nhanh hết cỡ, mỗi khung là 1/30 giây, bên trong vẫn chia bước 1/80
             if (kb.hat != 0) UnityEngine.Random.InitState(kb.hat);
         }
 
@@ -58,6 +78,7 @@ namespace XLuc
         void LateUpdate()
         {
             if (kb == null) return;
+            bamPhim.Clear();
             if (henChup > 0 && (henChup -= Time.unscaledDeltaTime) <= 0)
             {
                 ChupHinh(tenChup);
@@ -80,24 +101,160 @@ namespace XLuc
 #endif
                     return;
                 }
-                soLuot++;
-                DoKho = (MucDo)kb.muc; muc = CacMuc[kb.muc]; if (kb.thua > 0) muc.thua = kb.thua; if (kb.cho > 0) muc.cho = kb.cho; Troi = (KieuTroi)kb.troi; hopSo.TuDong = true; gocLai = kb.gocLai == 1;
-                daChup.Clear(); khungHinh.Clear(); dichO = 2.2f;
-                BatDau();
-                if (kb.tu > 0) { XoaDuong(); S = kb.tu; DemNguoc = .01f; V = 20f; if (d.Giua(S) > 0) o = oMuon = dichO = Mathf.Lerp(d.Giua(S), d.Rong(S), .6f); RaiDuong(); while (mocTen < TenDuong.Length && TenDuong[mocTen].s < S) mocTen++; nap.CapNhat(S, true); }
-                if (kb.ep != "") DungPha();
-                xauNhat = 0;
-                Time.timeScale = kb.nhanh;
+                VaoLuot();
                 return;
             }
-            if (CheDoHienTai == CheDo.Dung && (henBatDau -= Time.unscaledDeltaTime) < 0) ChayTiep();
-            if (CheDoHienTai != CheDo.Chay) return;
+            if (CheDoHienTai == CheDo.Dung) { if ((henBatDau -= Time.unscaledDeltaTime) < 0) ChayTiep(); return; }
             if (kb.dungO > 0 && S > kb.dungO) { kb.dungO = 0; TamDung(); henBatDau = 1.2f; tenChup = "tam-dung"; henChup = .6f; return; }
-            if (T > 2f) khungHinh.Add(Time.unscaledDeltaTime);
-            if (T > 2f && Time.unscaledDeltaTime > xauNhat) { xauNhat = Time.unscaledDeltaTime; xauO = S; }
-            if (kb.batTu) Suc = muc.suc;
+            if (T > 2f && --boKhung < 0)
+            {
+                khungHinh.Add(Time.unscaledDeltaTime);
+                if (Time.unscaledDeltaTime > xauNhat) { xauNhat = Time.unscaledDeltaTime; xauO = S; }
+            }
+            if (kb.nhinD != 0) { nhinDoc = kb.nhinD; henNhin = 1f; if (DangBo && buocNga == BuocNga.Di) matDoc = kb.nhinD; }
+            if (kb.batTu) { dau = 1f; foreach (OGa p in oga) p.dinh = true; }
             for (int i = 0; i < kb.chup.Length; i++) if (S >= kb.chup[i] && S < kb.chup[i] + 60 && daChup.Add(i)) ChupHinh("met" + (int)kb.chup[i]);
-            if (S > kb.toi) { S = d.Dich; }
+            if (S > kb.toi) { KetThuc(); return; }
+            giay += Time.deltaTime;
+            if (CheDoHienTai == CheDo.Chay && T > 1f) { float lo = Mathf.Abs(o) - d.Rong(S); if (lo > loMep) { loMep = lo; loMepO = S; } }
+            if (CheDoHienTai == CheDo.Nga && !dangDat) { d.Chieu(pXe, S, out float sx, out float ox); loMepXe = Mathf.Max(loMepXe, Mathf.Abs(ox) - d.Rong(sx)); }
+            giuPhim.Clear(); laiMay = docMay = 0;
+            if (CheDoHienTai == CheDo.Chay) NghiLai(); else NghiBo();
+        }
+
+        void VaoLuot()
+        {
+            soLuot++;
+            Phim.MayGiu = giuPhim.Contains; Phim.MayBam = bamPhim.Contains; Phim.MayLai = () => new Vector2(laiMay, docMay);
+            DoKho = (MucDo)kb.muc; muc = CacMuc[kb.muc]; if (kb.thua > 0) muc.thua = kb.thua; if (kb.cho > 0) muc.cho = kb.cho; Troi = (KieuTroi)kb.troi; hopSo.TuDong = true;
+            if (kb.guong >= 0) guong.Bat = kb.guong == 1;
+            if (kb.mau >= 0) phoiMau.Chon(kb.mau);
+            if (kb.tia >= 0) TiaKhoi.Bat = kb.tia == 1;
+            if (kb.pbr == 0) foreach (Material m in Resources.FindObjectsOfTypeAll<Material>()) if (m.HasProperty("_Gach")) { m.SetFloat("_Gach", 0); m.SetFloat("_Gi", 0); m.SetFloat("_Xuoc", 0); }
+            daChup.Clear(); khungHinh.Clear(); dichO = 2.2f; henKet = henLui = 0;
+            BatDau();
+            if (kb.tu > 0)
+            {
+                XoaDuong(); XoaCongAn(); DemNguoc = .01f; V = 12f;
+                dichO = d.Giua(kb.tu) > 0 ? Mathf.Lerp(d.Giua(kb.tu), d.Rong(kb.tu), .6f) : 2.2f;
+                DatXe(kb.tu, dichO);
+                RaiDuong(); RaiChot(); sTruoc = S;
+                while (mocTen < TenDuong.Length && TenDuong[mocTen].s < S) mocTen++;
+                nap.CapNhat(S, true);
+            }
+            if (kb.ep != "") DungPha();
+            xauNhat = 0; boKhung = 10; loMep = loMepXe = -99f;
+            Time.timeScale = kb.nhanh;
+        }
+
+        // ---------- ngồi trên xe ----------
+        void NghiLai()
+        {
+            nhinNgang = kb.nhin != 0 ? kb.nhin : nhinNgang; if (kb.nhin != 0) henNhin = 1f;
+            float gioiHanV = (canh.GioiHan(S) + kb.lo) / 3f, vMuon = gioiHanV;
+            bool chayTron = kb.boChay && (Ca == CaVu.Goi || Ca == CaVu.Ruot);
+            if (chayTron) vMuon = 32f;
+            // nhìn trước 90 m: sắp vô vùng chậm hơn, sắp tới cua gắt
+            for (float x = 3f; x < 90f; x += 3f)
+            {
+                float ham = 2f * 3.2f * x;
+                if (!chayTron) { float v2 = (canh.GioiHan(S + x) + kb.lo) / 3f; vMuon = Mathf.Min(vMuon, Mathf.Sqrt(v2 * v2 + ham)); }
+                float goc = Mathf.Abs(Duong.LechGoc(d.Huong(S + x - 4f, dichO), d.Huong(S + x + 6f, dichO))) * Mathf.Deg2Rad;
+                if (goc < .03f) continue;
+                float bk = 10f / goc, vc = Mathf.Min(Mathf.Sqrt(6.5f * bk), 1.3f * bk);
+                vMuon = Mathf.Min(vMuon, Mathf.Sqrt(Mathf.Max(vc, 3f) * Mathf.Max(vc, 3f) + ham));
+            }
+            // đèn đỏ thì dừng trước vạch
+            if (!chayTron)
+                for (int i = 0; i < d.Nga.Length; i++)
+                {
+                    float x = d.Nga[i] - 12f - S;
+                    if (x < -2f || x > 80f || MauDen(i) == 0 || MauDen(i) == 1 && x < V * 1.6f) continue;
+                    vMuon = Mathf.Min(vMuon, x < .6f ? 0 : Mathf.Sqrt(2f * 3.4f * x));
+                }
+            if (giay >= henNghi) { henNghi = giay + kb.tre; ChonLan(); }
+            if (Ca == CaVu.Goi && !chayTron) { dichO = d.Rong(S) - .7f; vMuon = Mathf.Min(vMuon, Mathf.Max(0, henCa - 6f) * 2.2f); }
+            if (phanhCu) vMuon = Mathf.Min(vMuon, V - 2f);
+            if (catTruoc) vMuon = Mathf.Min(vMuon, 17f);
+            if (kb.ep_v > 0) vMuon = kb.ep_v / 3f;
+            if (kb.thaLai) { giuPhim.Add(KeyCode.W); return; }
+
+            // bẻ lái về một điểm phía trước
+            Vector3 dich = d.Diem(S + 4.5f + V * .55f, dichO) - viTri;
+            float lech = Duong.LechGoc(huongXe, Mathf.Atan2(dich.x, dich.z) * Mathf.Rad2Deg);
+            laiMay = Mathf.Clamp(lech / 9f, -1f, 1f);
+            if (kb.phim) laiMay = Mathf.Abs(lech) < 5f ? 0 : Mathf.Sign(lech);
+            if (kb.drift && V > 5f && Mathf.Abs(Duong.LechGoc(d.Huong(S - 4f), d.Huong(S + 10f + V * .3f))) > 12f) { laiMay = Mathf.Abs(lech) < 3f ? 0 : Mathf.Sign(lech); giuPhim.Add(KeyCode.Space); }      // giữ phím cách suốt khúc cua như người chơi
+            else if (kb.ep_v <= 0 && Mathf.Abs(lech) > 35f) vMuon = Mathf.Min(vMuon, 4.5f);
+            if (kb.coi) foreach (Vat f in xe) if (!f.bo && f.vai == Vai.Xe && f.s > S && f.s - S < (f.v0 > 0 ? 34f : 55f) && Mathf.Abs(f.o - o) < f.k.nuaRong + .9f) { giuPhim.Add(KeyCode.Mouse0); break; }
+            if (kb.coi) foreach (Vat f in xe) if (f.vai == Vai.Cho && f.tt == 0 && f.nghe == 0 && f.s > S && f.s - S < 45f) { giuPhim.Add(KeyCode.Mouse0); break; }
+
+            // kẹt vô tường hay gốc cây thì lùi ra
+            henKet = vMuon > 2f && V < .6f && DemNguoc <= 0 && !phanhCu ? henKet + Time.deltaTime : 0;
+            if (henKet > 2.5f) { henKet = 0; henLui = 1.7f; string gq = ""; foreach (Vat f in xe) if (!f.bo && Mathf.Abs(f.s - S) < 9f && Mathf.Abs(f.o - o) < 3f) gq += $" [{f.k.ten} {f.vai} ds={f.s - S:0.0} o={f.o:0.0} that={f.that:0.0} vn={f.vNgang:0.0}]"; GhiViec($"ket-lui muon={vMuon:0.0} ga={Ga:0.0} so={hopSo.So} lech={lech:0} dich={dichO:0.0} rong={d.Rong(S):0.0} mui={dat.Loai(viTri + Toi * .75f)} ca={Ca}{gq}"); }
+            if ((henLui -= Time.deltaTime) > 0) { giuPhim.Add(KeyCode.S); laiMay = -Mathf.Sign(lech); return; }
+            if (V > vMuon + .8f || vMuon <= 0) giuPhim.Add(KeyCode.S); else if (V < vMuon) giuPhim.Add(KeyCode.W);
+        }
+
+        /// <summary>Phản xạ có độ trễ cho giống người: cứ tre giây mới nghĩ lại một lần.</summary>
+        void ChonLan()
+        {
+            if (kb.sat < 90f) { dichO = d.Giua(S) > 0 ? d.Giua(S) + .9f : kb.sat; phanhCu = catTruoc = false; return; }
+            float tot = 1e9f, totO = dichO, gd = d.Giua(S + V * .6f), rd = d.Rong(S + V * .6f);
+            for (float u = gd > 0 ? gd + .85f : kb.trai; u <= rd - .6f; u += .2f)
+            {
+                float c = Mathf.Abs(u - dichO) * .25f + Mathf.Abs(u - (gd > 0 ? Mathf.Lerp(gd, rd, .6f) : 2.7f)) * .10f + Mathf.Max(0, .5f - u) * 1.2f + NguyHiem(u);
+                if (c < tot) { tot = c; totO = u; }
+            }
+            dichO = totO;
+            float truoc = NguyHiem(Mathf.Lerp(o, dichO, .5f));
+            catTruoc = false;
+            foreach (BaiCat b in cat) if (b.s - S < 30f && S - b.s < b.dai && dichO * b.ben > b.mep - .5f) catTruoc = true;
+            phanhCu = truoc > 14f && V > 9f;
+            // kẹt sau xe chậm thì rà thắng theo nó như người ta vẫn chạy
+            foreach (Vat f in xe)
+            {
+                float x = f.s - S, hon = V - Mathf.Max(0, f.that);
+                if (f.bo || f.v0 < 0 || f.vai == Vai.Ngang || x < 0 || hon <= 0 || Mathf.Abs(f.o - o) > f.k.nuaRong + .5f) continue;
+                float canNe = Mathf.Max(0, f.k.nuaRong + .45f - Mathf.Abs(f.o - o)) / 2.5f + kb.tre;
+                if (x < hon * hon / 11f + 3f && x / hon < canNe + .5f) phanhCu = true;
+            }
+            // xe băng ngang phía trước
+            foreach (Vat f in xe)
+            {
+                if (f.bo || f.vai != Vai.Ngang) continue;
+                float x = f.s - S;
+                if (x <= 0 || x >= V * V / 11f + 6f) continue;
+                float tg = x / Mathf.Max(V, 3f), oo = f.o + f.vNgang * tg;
+                if (Mathf.Abs(oo - o) < f.k.dai * .5f + 1.4f) phanhCu = true;
+            }
+        }
+
+        // ---------- té rồi, đi bộ ----------
+        void NghiBo()
+        {
+            henBoKet += Time.deltaTime;
+            if (buocNga != BuocNga.Di) { henBoKet = 0; return; }
+            if (henBoKet > 60f) { GhiViec($"KET-DI-BO balo={coBalo} dat={dangDat} giu={giu:0.00}/{viecGiu} xeLat={xeLat:0} vXe={vXe.magnitude:0.000} xeCao={xeCao:0.000} xaXe={XaNgang(pXe, nguoi):0.00} vNguoi={vNguoi.magnitude:0.00} xe={dat.Loai(pXe)} nguoi={dat.Loai(nguoi)} dt={Time.deltaTime:0.0000} xeBen={xeBen}"); henBoKet = 0; coBalo = true; pXe = d.Diem(S, 2.2f); }
+            if (dangDat && coBalo)
+            {
+                // dắt xe quay đầu cho đúng chiều, muốn thì đẩy vô lề, rồi leo lên
+                matNgang = Mathf.MoveTowardsAngle(matNgang, d.Huong(S), 160f * Time.deltaTime);
+                if (Mathf.Abs(Duong.LechGoc(xeHuong, d.Huong(S))) > 12f) { docMay = .4f; if (henBoKet % 12f > 8f) laiMay = -1f; return; }
+                if (kb.dat && o < d.Rong(S) - .25f && (datBo += Time.deltaTime) < 14f) { laiMay = 1f; return; }
+                datBo = 0;
+                giuPhim.Add(KeyCode.E);
+                return;
+            }
+            Vector3 v = (coBalo ? pXe : pBalo) - nguoi; v.y = 0;
+            if (v.magnitude > (coBalo ? 1.5f : 1.1f))
+            {
+                matNgang = Mathf.MoveTowardsAngle(matNgang, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, 360f * Time.deltaTime);
+                docMay = 1f; if (v.magnitude > 4f) giuPhim.Add(KeyCode.LeftShift);
+                if (henBoKet % 9f > 7f) laiMay = Mathf.Sin(henBoKet) > 0 ? 1f : -1f;      // vướng gì đó thì lách sang bên
+                return;
+            }
+            if (coBalo && xeLat <= 20f && !dangDat) bamPhim.Add(KeyCode.F); else giuPhim.Add(KeyCode.E);
         }
 
         void XoaCatCuoi() { if (cat.Count > 0) { Destroy(cat[cat.Count - 1].g); cat.RemoveAt(cat.Count - 1); } }
@@ -116,12 +273,16 @@ namespace XLuc
                 else if (p == "xe-tai") { ThemXe("xt", s, 2.2f).kieu = 1; s += 90; }
                 else if (p == "xe-khach") { ThemXe("xv", s, 1.5f).kieu = 1; s += 90; }
                 else if (p == "nguoc") { for (int i = 0; i < 6; i++) ThemXe(i % 2 == 0 ? "xc" : "xn", s + 60 + i * 30, i % 2 == 0 ? -.95f : -.5f); s += 90; }
+                else if (p == "nguoc-lon") { string[] k = { "xc", "tn", "xc", "vn", "xc" }; for (int i = 0; i < k.Length; i++) ThemXe(k[i], s + i * 22, -1.5f); s += 120; }
+                else if (p == "phanh") { int i = 0; foreach (string k in new[] { "oc", "xm", "xt" }) { Vat q = ThemXe(k, S + 11f + i * 9f, 1.3f + i * 1.2f); q.phanh = 5f; q.vPhanh = q.that = 11f; q.bien = 6f; i++; } s += 60; }
+                else if (p == "di-bo") { NguoiBo b = khoBo[0].Count > 0 ? khoBo[0].Pop() : TaoNguoi(0); b.t.gameObject.SetActive(true); b.s = s; b.o = b.oMuon = o; b.toc = b.phanXa = 0; b.chieu = 1; b.hen = 99f; b.nhay = b.nga = 0; b.qua = 0; nguoiBo.Add(b); s += 40; }
+                else if (p == "te") NgaXe("Té thử!", -Toi, 12f, true);
             }
         }
 
         void ChupHinh(string ten)
         {
-            henChup = -1;
+            henChup = -1; boKhung = 6;
             StartCoroutine(LuuHinh(Path.Combine(kb.ra, $"{soLuot}-{++soHinh:00}-{ten}.jpg")));
         }
 
@@ -138,7 +299,7 @@ namespace XLuc
         partial void GhiViec(string viec)
         {
             if (kb == null) return;
-            GhiSo($"luot {soLuot} s={S:0} t={T:0.0} v={V * 3f:0} suc={Suc} {viec}");
+            GhiSo($"luot {soLuot} s={S:0} o={o:0.0} t={T:0.0} v={V * 3f:0} {viec}");
             if (viec == "ket-qua")
             {
                 henBatDau = 1.2f;
@@ -146,53 +307,11 @@ namespace XLuc
                 float tong = 0;
                 foreach (float k in khungHinh) tong += k;
                 int n = khungHinh.Count;
-                if (n > 20) GhiSo($"KETQUA luot {soLuot} muc={DoKho} toi={(S >= d.Dich)} met={S:0} gio={DongHo(T, HanGio)} kip={T <= HanGio && S >= d.Dich} nga={SoNga} sat={SoSat} fpsTB={n / tong:0} fps1%={1f / khungHinh[(int)(n * .99f)]:0} xauNhat={xauNhat * 1000:0}ms o met {xauO:0}");
+                if (n > 20) GhiSo($"KETQUA luot {soLuot} muc={DoKho} toi={(S >= d.Dich)} tom={biTom} met={S:0} giay={T:0} gio={DongHo(T, HanGio)} kip={T <= HanGio && S >= d.Dich} nga={SoNga} phat={SoPhat} sat={SoSat} fpsTB={n / tong:0} fps1%={1f / khungHinh[(int)(n * .99f)]:0} xauNhat={xauNhat * 1000:0}ms o met {xauO:0} loMep={loMep:0.00}@{loMepO:0} loMepXe={loMepXe:0.00}");
                 if (Array.IndexOf(kb.viec, viec) >= 0) { tenChup = viec; henChup = .6f; }
                 return;
             }
             if (Array.IndexOf(kb.viec, viec) >= 0 && henChup < 0) { tenChup = viec; henChup = kb.treChup; conLoat = kb.loat; }
-        }
-
-        partial void LaiHo(ref float lai, ref bool ga, ref bool thang, ref bool nhay)
-        {
-            if (kb == null) return;
-            // phản xạ có độ trễ cho giống người: cứ tre giây mới nghĩ lại một lần
-            giay += Time.deltaTime;
-            nhay = false;
-            if (giay >= henNghi)
-            {
-                henNghi = giay + kb.tre;
-                float tot = 1e9f, totO = dichO;
-                float gd = d.Giua(S + V * .6f), rd = d.Rong(S + V * .6f);
-                for (float u = gd > 0 ? gd + .75f : kb.trai; u <= rd - .38f; u += .2f)
-                {
-                    float c = Mathf.Abs(u - dichO) * .25f + Mathf.Abs(u - (gd > 0 ? Mathf.Lerp(gd, rd, .6f) : 2.7f)) * .10f + Mathf.Max(0, .5f - u) * 1.2f + NguyHiem(u);
-                    if (c < tot) { tot = c; totO = u; }
-                }
-                dichO = totO;
-                float truoc = NguyHiem(Mathf.Lerp(o, dichO, .5f));
-                bool catTruoc = false;
-                foreach (BaiCat b in cat) if (b.s - S < 30f && S - b.s < b.dai && dichO * b.ben > b.mep - .5f) catTruoc = true;
-                phanhCu = truoc > 14f && V > 11f || catTruoc && V * 3f > 62f;
-                // kẹt sau xe chậm thì rà thắng theo nó như người ta vẫn chạy
-                foreach (Vat f in xe)
-                {
-                    float x = f.s - S, hon = V - Mathf.Max(0, f.that);
-                    if (f.bo || f.v0 < 0 || f.vai == Vai.Ngang || x < 0 || hon <= 0 || Mathf.Abs(f.o - o) > f.k.nuaRong + .5f) continue;
-                    float canNe = Mathf.Max(0, f.k.nuaRong + .45f - Mathf.Abs(f.o - o)) / 2.5f + kb.tre;
-                    if (x < hon * hon / 11f + 3f && x / hon < canNe + .5f) phanhCu = true;
-                }
-                // đèn đỏ thì dừng trước vạch như người đàng hoàng
-                for (int i = 0; i < d.Nga.Length; i++) { float x = d.Nga[i] - 15f - S; if (x > -1f && x < V * V / 12f + 6f && MauDen(i) != 0) { phanhCu = true; if (V < 2.5f && x > 6f) phanhCu = false; } }
-                // xe băng ngang phía trước
-                foreach (Vat f in xe) if (!f.bo && f.vai == Vai.Ngang) { float x = f.s - S; if (x > 0 && x < V * V / 13f + 5f) { float tg = x / Mathf.Max(V, 3f), oo = f.o + f.vNgang * tg; if (Mathf.Abs(oo - o) < f.k.dai * .5f + 1.4f) phanhCu = true; } }
-                gaCu = !phanhCu && !(catTruoc && V * 3f > 54f);
-                nhayCu = false;
-                foreach (OGa p in oga) if (!p.dinh && p.s - S > 2f && p.s - S < V * .30f && Mathf.Abs(p.o - o) < .8f) nhayCu = true;
-                nhay = nhayCu;
-            }
-            laiCu = Mathf.Abs(dichO - oMuon) < .12f ? 0 : Mathf.Sign(dichO - oMuon);
-            lai = laiCu; ga = gaCu; thang = phanhCu;
         }
 
         float NguyHiem(float u)
@@ -206,7 +325,7 @@ namespace XLuc
                 float tg = Mathf.Max(0, x) / Mathf.Max(2f, V - (f.vai == Vai.Xe ? f.that : f.v));
                 if (f.v0 > 0 && x < 9f) tg = Mathf.Min(tg, 1f);
                 if (tg > 2.1f) continue;
-                float oo = f.o + (f.vai == Vai.ChoBay && f.tt == 0 ? f.vNgang * tg : f.vai == Vai.Cho && f.tt == 1 ? (f.o0 > 0 ? -1 : 1) * f.vNgang * tg : 0);
+                float oo = f.o + (f.vai == Vai.ChoBay && f.tt == 0 ? f.vNgang * tg : f.vai == Vai.Cho && f.tt == 1 ? ((f.o0 > 0) != f.quay ? -1 : 1) * f.vNgang * tg : 0);
                 float ho = Mathf.Abs(oo - u) - f.k.nuaRong - .34f;
                 if (f.vai == Vai.BaoThu) ho -= .55f;
                 c += ho < .12f ? 30f / (1 + tg * 1.5f) : ho < .5f ? 3f * (.5f - ho) : 0;
